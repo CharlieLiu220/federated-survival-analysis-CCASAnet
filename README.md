@@ -1,6 +1,7 @@
 # federated-survival-analysis-CCASAnet
 
-This repository contains the analysis code for the manuscript:
+This repository contains R scripts and protocols for analyses in the manuscript:
 
-> **Authentic Federated Time-to-Event Analyses of Virologic Failure and Major Regimen Change among People with HIV in Latin America**
-> *(Manuscript in preparation)*
+> **Authentic Multinational Federated Time-to-Event Analyses Among People with HIV in Latin America (*accepted by American Journal of Epidemiology*) **
+>
+> <https://doi.org/10.1093/aje/kwag316>

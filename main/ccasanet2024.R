@@ -462,6 +462,34 @@ identifyregimenchange = function(art, basic){
                     ARTchange_y_oth = regimenchange_y_oth))
 }
 
+identifyregimenchange_updated = function(arvs, basic){
+  n = nrow(basic)
+  regimenchange_y = vector(length = n)
+  regimenchange_y_d = vector(length = n)
+  regimenchange_y_oth = vector(length = n)
+  for(i in 1:n){
+    tmp = arvs %>% subset(patient_id == basic$patient_id[i])
+    changeregimen = anychangeofregimen(tmp$ART_type)
+    if(changeregimen$indicator){
+      regimenchange_y[i] = TRUE
+      # regimenchange_y_d[i] = tmp$art_ed[changeregimen$index]
+      # there exists gap in time between the previous stop date and the next start date, the next start date is more accurate
+      regimenchange_y_d[i] = tmp$art_sd[changeregimen$index+1]
+      regimenchange_y_oth[i] = changeregimen$direction
+    }
+    else{
+      regimenchange_y[i] = FALSE
+      regimenchange_y_d[i] = ifelse(is.na(tmp$art_ed[changeregimen$index]),
+                                    tmp$art_sd[changeregimen$index],
+                                    tmp$art_ed[changeregimen$index])
+      regimenchange_y_oth[i] = changeregimen$direction
+    }
+  }
+  return(data.frame(ARTchange_y = regimenchange_y,
+                    ARTchange_y_d = as.Date(regimenchange_y_d),
+                    ARTchange_y_oth = regimenchange_y_oth))
+}
+
 # identify composite outcome #
 
 identifycomposite = function(basic){

@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Kaixing Liu">
+<title>Protocol — Chile</title>
+<script id="od-config" type="application/json">{"root":"federated_learning_experiments_with_sites/rerun-oct2026","prep":"preparation","cif":"federated-cif","cox":"federated-cox-regression","finalized":true}</script>
+<style>:root{
+  --bg:#fbfaf7; --panel:#ffffff; --ink:#1d1f23; --muted:#5d6370; --line:#e4e1da; --soft:#f2efe8;
+  --accent:#1f5f8b; --code-bg:#f4f2ec; --code-ink:#24292f;
+  --run:#2b2f36; --download:#1f6fb2; --upload:#1e8a4c; --wait:#b7791f; --do:#6b5bb5;
+  --c-com:#8a8f98; --c-str:#a2461c; --c-fn:#1f5f8b; --c-num:#7c3aed; --c-kw:#b4235a; --c-op:#5d6370;
+  --hi:#fff2b3; --hi-ink:#6b4e00; --ok:#1e8a4c;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#16181c; --panel:#1d2025; --ink:#e7e8ea; --muted:#a1a7b3; --line:#30343b; --soft:#23262c;
+    --accent:#7fb6e0; --code-bg:#121417; --code-ink:#e3e6ea;
+    --run:#c9ced8; --download:#6fb1ea; --upload:#5cc68a; --wait:#e2b25b; --do:#a99cf0;
+    --c-com:#7c838f; --c-str:#e8a07a; --c-fn:#7fb6e0; --c-num:#c4a7ff; --c-kw:#f08bb0; --c-op:#a1a7b3;
+    --hi:#4a3d10; --hi-ink:#ffe08a; --ok:#5cc68a;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;display:flex;justify-content:center;gap:40px;padding:0 16px}
+main{width:100%;max-width:800px;min-width:0;padding:40px 0 80px}
+a{color:var(--accent)}
+code,.fn,pre,.od{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+code.fn,p code,li code{font-size:.86em;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:.05em .35em;white-space:nowrap}
+
+/* sidebar */
+.side{width:230px;flex:none;display:none}
+@media (min-width:1100px){.side{display:block}}
+.side-in{position:sticky;top:0;padding:40px 0;max-height:100vh;overflow:auto}
+.side-site{font-weight:700;font-size:1.05rem;margin-bottom:12px}
+.side ol{list-style:none;margin:0;padding:0}
+.side li a{display:block;color:var(--muted);text-decoration:none;font-size:.88rem;padding:3px 0;line-height:1.35}
+.side li a:hover{color:var(--ink)}
+.side li.l2{margin-top:10px}.side li.l2 a{color:var(--ink);font-weight:600}
+.side li.l3 a{padding-left:12px}
+.prog{margin-top:24px;font-size:.82rem;color:var(--muted)}
+.bar{height:6px;background:var(--soft);border-radius:3px;overflow:hidden;margin-bottom:6px;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
+.linkbtn{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;font-size:.82rem;margin-top:4px;display:block}
+
+/* header */
+.top{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:28px}
+.eyebrow{margin:0;color:var(--muted);font-size:.8rem;letter-spacing:.06em;text-transform:uppercase}
+h1{font-size:2.1rem;line-height:1.15;margin:.2em 0 .2em;letter-spacing:-.01em}
+.sub{margin:0;color:var(--muted)}
+.meta{margin:.6em 0 0;font-size:.85rem;color:var(--muted)}
+h2{font-size:1.5rem;margin:56px 0 12px;padding-top:8px;border-top:2px solid var(--ink);display:flex;align-items:baseline;gap:12px;letter-spacing:-.005em}
+h2 .kicker{font-size:.8rem;font-weight:700;color:var(--bg);background:var(--ink);border-radius:4px;padding:1px 7px;transform:translateY(-3px)}
+h3{font-size:1.15rem;margin:40px 0 10px}
+p.lead{font-size:1.02rem}
+.small{font-size:.88rem;color:var(--muted)}
+ol.parts li{margin:4px 0}
+ol.rules{padding-left:1.3em}ol.rules li{margin:6px 0}
+
+/* config panel */
+.cfg{background:var(--panel);border:2px dashed var(--accent);border-radius:10px;padding:18px 20px;margin:0 0 28px}
+.cfg h2{border:0;margin:0 0 6px;padding:0;font-size:1.15rem}
+.cfg .for{font-size:.8rem;font-weight:500;color:var(--muted)}
+.cfg p{margin:.3em 0 1em;font-size:.92rem}
+.cfg-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.cfg-grid{grid-template-columns:1fr}}
+.cfg label{font-size:.82rem;font-weight:600;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+input[type=text]{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+input[type=text]:focus{outline:2px solid var(--accent);outline-offset:1px}
+.cfg-act{display:flex;align-items:center;gap:16px;margin-top:14px;flex-wrap:wrap}
+.cfg-act .linkbtn{margin:0}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:9px 16px;font:600 .9rem system-ui,sans-serif;cursor:pointer}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn{color:#0d1a24}}
+.warnbar{background:var(--hi);color:var(--hi-ink);border-radius:8px;padding:10px 14px;font-size:.9rem;margin-bottom:20px}
+
+/* OneDrive path chips */
+.od{display:inline;font-size:.84em;background:transparent;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:4px;padding:.05em .4em;cursor:copy;word-break:break-all;text-align:left;line-height:1.5}
+.od:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.od .ph{background:var(--hi);color:var(--hi-ink);border-radius:3px;padding:0 .2em}
+
+/* legend */
+.legend{display:flex;flex-direction:column;gap:6px;margin:8px 0 10px}
+.lg{font-size:.9rem;color:var(--muted);display:flex;align-items:center;gap:10px}
+.lg .badge{min-width:92px;text-align:center}
+
+/* folder tree */
+.tree{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px;font-size:.92rem;display:flex;flex-direction:column;gap:6px}
+.tree .i1{padding-left:20px}.tree .i2{padding-left:40px}
+.tc{color:var(--muted);font-size:.82rem;margin-left:6px}
+
+/* steps */
+.phase{margin:22px 0 6px;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.step{display:flex;gap:14px;margin:0;position:relative}
+.rail{flex:none;width:30px;display:flex;flex-direction:column;align-items:center}
+.rail::after{content:"";flex:1;width:2px;background:var(--line);margin:4px 0}
+.num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:700;background:var(--panel);border:2px solid var(--kc);color:var(--kc);margin-top:12px}
+.sc{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--kc);border-radius:8px;padding:12px 16px 14px;margin:6px 0 10px}
+.sc header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sc h4{margin:0;font-size:1rem;flex:1;min-width:200px;font-weight:600}
+.sc p{margin:.5em 0}
+.badge{font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--kc);border:1.5px solid var(--kc);border-radius:999px;padding:1px 9px;white-space:nowrap}
+.k-run{--kc:var(--run)}.k-download{--kc:var(--download)}.k-upload{--kc:var(--upload)}.k-wait{--kc:var(--wait)}.k-do{--kc:var(--do)}.k-check{--kc:var(--do)}
+.k-wait .sc{background:transparent;border-style:dashed;border-left-style:solid}
+.done{font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:5px;cursor:pointer;user-select:none}
+.done input{width:16px;height:16px;accent-color:var(--ok);cursor:pointer}
+.step.is-done .sc{opacity:.55}
+.step.is-done .num{background:var(--ok);border-color:var(--ok);color:#fff}
+
+.check{display:flex;gap:10px;align-items:flex-start;margin:10px 0 4px;font-size:.92rem}
+.ck{flex:none;font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:var(--soft);border:1px solid var(--line);color:var(--muted);border-radius:4px;padding:1px 6px;margin-top:2px}
+.files{margin:2px 0 6px 58px}
+.files span:empty{display:none}
+.files ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.files li{font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 7px}
+@media (max-width:640px){.files{margin-left:0}}
+.note{font-size:.88rem;color:var(--muted);margin:8px 0;padding-left:10px;border-left:3px solid var(--line)}
+
+/* code */
+.code{position:relative;margin:10px 0 2px}
+.code pre{margin:0;background:var(--code-bg);color:var(--code-ink);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.55}
+.copy{position:absolute;top:6px;right:6px;font:600 .72rem system-ui,sans-serif;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:3px 8px;cursor:pointer;opacity:.9}
+.copy:hover{color:var(--ink)}
+.copy.ok{color:var(--ok);border-color:var(--ok)}
+.t-com{color:var(--c-com);font-style:italic}.t-str{color:var(--c-str)}.t-fn{color:var(--c-fn)}.t-num{color:var(--c-num)}.t-kw{color:var(--c-kw)}.t-op{color:var(--c-op)}
+.lp{background:var(--hi);color:var(--hi-ink);border-radius:3px}
+.lp.set{background:transparent;color:inherit}
+.lpbox{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.lpbox label{font-size:.85rem;color:var(--muted)}
+
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:8px 0}
+th,td{text-align:left;vertical-align:top;padding:7px 10px;border-bottom:1px solid var(--line)}
+table.dl th{width:38%;font-weight:600;color:var(--muted)}
+table.sum thead th{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+table.sum tbody th{font-weight:600}
+@media (max-width:640px){table.sum,table.sum tbody,table.sum tr,table.sum td,table.sum th{display:block;width:100%}table.sum thead{display:none}table.sum tr{border-bottom:1px solid var(--line);padding:6px 0}table.sum td,table.sum th{border:0;padding:3px 0}}
+
+.finish{display:flex;align-items:center;gap:10px;margin:14px 0 8px 44px;padding:10px 14px;border-radius:8px;background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ink);font-size:.95rem}
+.finish span{color:var(--ok);font-weight:800}
+@media (max-width:640px){.finish{margin-left:0}}
+.foot{margin-top:60px;padding-top:16px;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);font-size:.85rem;padding:8px 14px;border-radius:6px;opacity:0;pointer-events:none;transition:all .2s}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media print{
+  body{display:block;background:#fff}.side,.copy,.done,#cfg,.warnbar,#toast,.lpbox{display:none!important}
+  main{max-width:none;padding:0}.step{break-inside:avoid}.code pre{white-space:pre-wrap}
+}
+.code pre{padding-top:30px}
+
+@media (max-width:640px){
+  code.fn,p code,li code{white-space:normal;overflow-wrap:anywhere}
+  table.dl,table.dl tbody,table.dl tr,table.dl th,table.dl td{display:block;width:100%}
+  table.dl th{border:0;padding:8px 0 0}table.dl td{padding:2px 0 8px}
+  h1{font-size:1.7rem}
+  .step{gap:8px}.rail{width:24px}.num{width:24px;height:24px;font-size:.7rem}
+  .sc{padding:10px 12px}
+}
+@media (max-width:640px){.sc h4{min-width:0;flex-basis:100%;order:3}.done{margin-left:auto}}
+.cfg-sub{font-size:.85rem!important;color:var(--muted);margin:16px 0 8px!important}
+.links{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+.lrow{display:flex;align-items:center;gap:16px;padding:12px 16px;border-top:1px solid var(--line)}
+.lrow:first-child{border-top:0}
+.lname{flex:1;min-width:0}
+.lname b{display:block;font-size:.95rem}
+.lname span{display:block;font-size:.82rem;color:var(--muted);margin-bottom:4px}
+.olink{flex:none;font:600 .85rem system-ui,sans-serif;text-decoration:none;color:#fff;background:var(--accent);border-radius:6px;padding:7px 12px;white-space:nowrap}
+.olink:hover{filter:brightness(1.08)}
+.olink.off{background:var(--hi);color:var(--hi-ink);cursor:default}
+.lrow.via-root .olink{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .olink:not(.off){color:#0d1a24}:root:not([data-theme="light"]) .lrow.via-root .olink{color:var(--accent)}}
+@media (max-width:640px){.lrow{flex-direction:column;align-items:stretch;gap:8px}.olink{text-align:center}}
+@media print{.olink{display:none}}
+</style>
+</head>
+<body data-site="chile">
+<aside class="side">
+  <div class="side-in">
+    <div class="side-site">Chile</div>
+    <nav><ol><li class="l2"><a href="#overview">Before you start</a></li><li class="l2"><a href="#prep">Preparation (once)</a></li><li class="l2"><a href="#partA">Part A — Cumulative incidence function</a></li><li class="l2"><a href="#partB">Part B — Federated Cox regression</a></li><li class="l3"><a href="#B1">B1. Start R and prepare the data</a></li><li class="l3"><a href="#B2">B2. Major Regimen Change — Complete-Case Analysis</a></li><li class="l3"><a href="#B3">B3. Major Regimen Change — with Multiple Imputation</a></li><li class="l3"><a href="#B4">B4. Virologic Failure — Complete-Case Analysis</a></li><li class="l3"><a href="#B5">B5. Virologic Failure — with Multiple Imputation</a></li><li class="l2"><a href="#summary">Summary: everything you upload</a></li></ol></nav>
+    <div class="prog"><div class="bar"><i></i></div><span class="ptxt">0 steps done</span>
+    <button type="button" id="reset" class="linkbtn">Reset progress</button></div>
+  </div>
+</aside>
+<main>
+<header class="top">
+  <p class="eyebrow">CCASAnet · Federated analysis rerun</p>
+  <h1>Protocol for Chile</h1>
+  <p class="sub">Lead site for the Cox regression · Cumulative incidence function and federated Cox regression</p>
+  <p class="meta">Kaixing Liu · October 16, 2026<span class="rootline"> · Shared folder: <button type="button" class="od" data-k="" data-sub="" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;</button></span></p>
+</header>
+
+<section id="cfg" class="cfg" hidden="">
+  <h2>OneDrive folder settings <span class="for">for the coordinator</span></h2>
+  <p>Fill in the shared OneDrive folder. Every path in this protocol updates as you type. Then click <b>Download finalized protocol</b> and share that file with the site. The finalized file hides this panel; add <code>#edit</code> to the end of its address to open it again.</p>
+  <div class="cfg-grid">
+    <label>Shared folder (root)<input data-cfg="root" type="text" spellcheck="false" placeholder="e.g. CCASAnet/federated-rerun-2026"></label>
+    <label>Preparation folder<input data-cfg="prep" type="text" spellcheck="false"></label>
+    <label>Part A (CIF) exchange folder<input data-cfg="cif" type="text" spellcheck="false"></label>
+    <label>Part B (Cox) folder<input data-cfg="cox" type="text" spellcheck="false"></label>
+  </div>
+  <div class="cfg-act"><button type="button" id="dl" class="btn">Download finalized protocol</button>
+  <button type="button" id="cfgreset" class="linkbtn">Restore defaults</button><span id="cfgmsg" class="small"></span></div>
+</section>
+
+<div id="unset" class="warnbar" hidden="">The OneDrive shared folder has not been filled in yet; paths show a placeholder.</div>
+
+<h2 id="overview"><span class="kicker">0</span>Before you start</h2>
+
+<p>This protocol covers the whole federated rerun for <b>Chile</b>, in two independent parts:</p>
+<ol class="parts">
+<li><a href="#partA"><b>Part A — Cumulative incidence function</b></a> for major regimen change and virologic failure.</li>
+<li><a href="#partB"><b>Part B — Federated Cox regression</b></a> for major regimen change first, then virologic failure, each as a complete-case analysis and with multiple imputation.</li>
+</ol>
+<p><b>Chile is the lead site</b> for the Cox regression: you create and update <code class="fn">control.json</code>, collect the summary files from Brazil and Mexico, and produce the final estimates. For the cumulative incidence function, Chile follows the same steps as every site.</p>
+<p>No individual-level data leaves Chile. Only the summary files named in this protocol are uploaded to OneDrive. The coordinating site (VUMC) pools the time points for Part A.</p>
+
+<h3 id="rules">Rules for the whole session</h3>
+<ol class="rules"><li><b>Upload only the files this protocol names.</b> Never upload your data files (<code class="fn">chile_all_trt.rds</code>, <code class="fn">chile_all_vl.rds</code>).</li><li><b>Keep R open</b> until you finish a part. Waiting for other sites can take a while. If R closes, rerun the start-up code of that part (Part A: its first step; Part B: section B1), then continue where you stopped.</li><li><b>Keep folder names exactly as they are</b> (<code class="fn">trt/complete-case</code>, <code class="fn">trt/1</code>, …). R looks for the files in those exact places.</li><li><b>Replace, don’t duplicate.</b> When you download a newer <code class="fn">control.json</code>, overwrite the old one. If your browser saves it as <code class="fn">control (1).json</code>, delete the old file and rename the new one to <code class="fn">control.json</code>.</li><li><b>Only Chile uploads <code class="fn">control.json</code>.</b> Brazil and Mexico only download it.</li><li><b>Warnings in R can be ignored. Errors cannot.</b> If you see a red <code>Error</code>, stop and contact Kaixing Liu.</li></ol>
+<h3 id="legend">How to read the steps</h3>
+<div class="legend">
+<span class="lg k-run"><span class="badge">Run in R</span> copy the code into the R console and press Enter</span>
+<span class="lg k-download"><span class="badge">Download</span> from OneDrive to your computer</span>
+<span class="lg k-upload"><span class="badge">Upload</span> from your computer to OneDrive</span>
+<span class="lg k-wait"><span class="badge">Wait</span> another site acts first</span>
+<span class="lg k-do"><span class="badge">Do</span> set-up on your computer</span>
+</div>
+<p class="small">Every code box has a <b>Copy</b> button. Click any OneDrive path to copy it. Tick <b>Done</b> on each step to keep your place; the progress is saved in this browser.</p>
+<h3 id="folders">OneDrive folders you will use</h3>
+<div class="tree">
+<div><button type="button" class="od" data-k="" data-sub="" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;</button> <span class="tc">shared folder</span></div>
+<div class="i1"><button type="button" class="od" data-k="prep" data-sub="for-chile" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/preparation/for-chile</button> <span class="tc">everything you download at the start</span></div>
+<div class="i1"><button type="button" class="od" data-k="cif" data-sub="" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cumulative-incidence-function/implementation</button> <span class="tc">Part A: exchange files</span></div>
+<div class="i1"><button type="button" class="od" data-k="cox" data-sub="" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression</button> <span class="tc">Part B: final results go here</span></div>
+<div class="i2"><button type="button" class="od" data-k="cox" data-sub="trt/complete-case" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/trt/complete-case</button> <span class="tc">major regimen change</span></div>
+<div class="i2"><button type="button" class="od" data-k="cox" data-sub="trt/1" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/trt/1</button> … <code class="fn">trt/10</code></div>
+<div class="i2"><button type="button" class="od" data-k="cox" data-sub="vl/complete-case" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/vl/complete-case</button> <span class="tc">virologic failure</span></div>
+<div class="i2"><button type="button" class="od" data-k="cox" data-sub="vl/1" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/vl/1</button> … <code class="fn">vl/10</code></div>
+</div>
+<h2 id="prep"><span class="kicker">P</span>Preparation (once)</h2>
+<section class="step k-do" data-id="p1"><div class="rail"><span class="num">1</span></div><div class="sc"><header><span class="badge">Do</span><h4>Create a working directory on your computer</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Create or choose a folder on your computer, e.g. <code class="fn">C:/Users/your-name/Desktop/chile</code> on Windows or <code class="fn">/Users/your-name/Desktop/chile</code> on a Mac. This folder is your <b>working directory</b> in R for both parts.</p><div class="lpbox"><label for="lpin">Type the full path of this folder here to fill it into the R code below (optional):</label>
+<input id="lpin" type="text" spellcheck="false" autocomplete="off" placeholder="e.g. C:/Users/your-name/Desktop/chile"></div></div></section>
+<section class="step k-download" data-id="p2"><div class="rail"><span class="num">2</span></div><div class="sc"><header><span class="badge">Download</span><h4>Download the analysis files</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>From <button type="button" class="od" data-k="prep" data-sub="for-chile" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/preparation/for-chile</button>, download everything into your working directory:</p><table class="dl"><tbody><tr><th>R scripts</th><td><code class="fn">federated-cumulative-incidence-function.R</code><br><code class="fn">distributed-analysis-ccasanet.R</code><br><code class="fn">authentic-distributed-analysis.R</code></td></tr>
+<tr><th>Chile data (stays on your computer)</th><td><code class="fn">chile_all_trt.rds</code><br><code class="fn">chile_all_vl.rds</code></td></tr>
+<tr><th>Global set-up file</th><td><code class="fn">setup.rds</code></td></tr>
+<tr><th>This protocol</th><td><code class="fn">protocol-CCASAnet-Chile.html</code> (can live anywhere)</td></tr></tbody></table></div></section>
+<section class="step k-check" data-id="p3"><div class="rail"><span class="num">3</span></div><div class="sc"><header><span class="badge">Check</span><h4>Check your working directory</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><div class="check"><span class="ck">Check</span><div>All six files are directly inside your working directory (not in a sub-folder):</div></div><div class="files"><span></span><ul><li>authentic-distributed-analysis.R</li><li>distributed-analysis-ccasanet.R</li><li>federated-cumulative-incidence-function.R</li><li>chile_all_trt.rds</li><li>chile_all_vl.rds</li><li>setup.rds</li></ul></div></div></section>
+<h2 id="partA"><span class="kicker">A</span>Part A — Cumulative incidence function</h2>
+<p class="lead">Every site runs the same steps. You upload two small summary files to <button type="button" class="od" data-k="cif" data-sub="" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cumulative-incidence-function/implementation</button>.</p>
+<section class="step k-run" data-id="a1"><div class="rail"><span class="num">4</span></div><div class="sc"><header><span class="badge">Run in R</span><h4>Start a new R session and load the files</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Open RStudio (or R) in a <b>new session</b>, set the working directory, then load the script and data.</p><div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code><span class="t-com"># Replace the path with the full path of YOUR working directory.</span>
+<span class="t-com"># Use forward slashes (/), also on Windows, e.g. "C:/Users/your-name/Desktop/chile"</span>
+<span class="t-fn">setwd</span>(<span class="t-str">"<span class="lp">your-working-directory</span>"</span>)
+
+<span class="t-fn">source</span>(<span class="t-str">"federated-cumulative-incidence-function.R"</span>)
+chile.trt = <span class="t-fn">readRDS</span>(<span class="t-str">"chile_all_trt.rds"</span>)
+chile.vl = <span class="t-fn">readRDS</span>(<span class="t-str">"chile_all_vl.rds"</span>)</code></pre></div></div></section>
+<section class="step k-run" data-id="a2"><div class="rail"><span class="num">5</span></div><div class="sc"><header><span class="badge">Run in R</span><h4>Extract time points and compute the local cumulative incidence function</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><div class="check"><span class="ck">Check</span><div><code class="fn">chile-federated-cumulative-incidence-function.RData</code> now appears in your working directory.</div></div><div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code><span class="t-com"># major regimen change</span>
+<span class="t-com">## extract time points</span>
+chile.trt.time = <span class="t-fn">time_CIF</span>(chile.trt)
+<span class="t-com">## local cumulative incidence function</span>
+chile.trt.cif = <span class="t-fn">obtain_CIF</span>(<span class="t-fn">obtain_counts_CIF</span>(data = chile.trt, outcome = <span class="t-str">"trt"</span>))
+
+<span class="t-com"># virologic failure</span>
+<span class="t-com">## extract time points</span>
+chile.vl.time = <span class="t-fn">time_CIF</span>(chile.vl)
+<span class="t-com">## local cumulative incidence function</span>
+chile.vl.cif = <span class="t-fn">obtain_CIF</span>(<span class="t-fn">obtain_counts_CIF</span>(data = chile.vl, outcome = <span class="t-str">"vl"</span>))
+
+chile = <span class="t-fn">list</span>(trt.time = chile.trt.time,
+          trt.cif = chile.trt.cif,
+          vl.time = chile.vl.time,
+          vl.cif = chile.vl.cif)
+
+<span class="t-fn">save</span>(chile, file = <span class="t-str">"chile-federated-cumulative-incidence-function.RData"</span>)</code></pre></div></div></section>
+<section class="step k-upload" data-id="a3"><div class="rail"><span class="num">6</span></div><div class="sc"><header><span class="badge">Upload</span><h4>Upload <code class="fn">chile-federated-cumulative-incidence-function.RData</code></h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Upload it to <button type="button" class="od" data-k="cif" data-sub="" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cumulative-incidence-function/implementation</button>.</p></div></section>
+<section class="step k-wait" data-id="a4"><div class="rail"><span class="num">7</span></div><div class="sc"><header><span class="badge">Wait</span><h4>Wait for the coordinating site to upload <code class="fn">pooled-time.RData</code></h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>VUMC uploads <code class="fn">pooled-time.RData</code> to <button type="button" class="od" data-k="cif" data-sub="" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cumulative-incidence-function/implementation</button> after all three sites have uploaded.</p></div></section>
+<section class="step k-download" data-id="a5"><div class="rail"><span class="num">8</span></div><div class="sc"><header><span class="badge">Download</span><h4>Download and load <code class="fn">pooled-time.RData</code></h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Download <code class="fn">pooled-time.RData</code> from <button type="button" class="od" data-k="cif" data-sub="" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cumulative-incidence-function/implementation</button> into your working directory, then load it in R.</p><div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code><span class="t-fn">load</span>(<span class="t-str">"pooled-time.RData"</span>)</code></pre></div></div></section>
+<section class="step k-run" data-id="a6"><div class="rail"><span class="num">9</span></div><div class="sc"><header><span class="badge">Run in R</span><h4>Compute the site summary at the pooled time points</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><div class="check"><span class="ck">Check</span><div><code class="fn">chile-pooled-cumulative-incidence-function.RData</code> now appears in your working directory.</div></div><div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code>chile.trt.pooled = <span class="t-fn">obtain_counts_CIF</span>(data = chile.trt, outcome = <span class="t-str">"trt"</span>, pooled = <span class="t-kw">TRUE</span>,
+                                     event.time = pooled.time$trt)
+chile.vl.pooled = <span class="t-fn">obtain_counts_CIF</span>(data = chile.vl, outcome = <span class="t-str">"vl"</span>, pooled = <span class="t-kw">TRUE</span>,
+                                     event.time = pooled.time$vl)
+
+chile.pooled = <span class="t-fn">list</span>(trt = chile.trt.pooled,
+                    vl = chile.vl.pooled)
+
+<span class="t-fn">save</span>(chile.pooled, file = <span class="t-str">"chile-pooled-cumulative-incidence-function.RData"</span>)</code></pre></div></div></section>
+<section class="step k-upload" data-id="a7"><div class="rail"><span class="num">10</span></div><div class="sc"><header><span class="badge">Upload</span><h4>Upload <code class="fn">chile-pooled-cumulative-incidence-function.RData</code></h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Upload it to <button type="button" class="od" data-k="cif" data-sub="" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cumulative-incidence-function/implementation</button>.</p></div></section>
+<div class="finish"><span>✓</span><div>Part A is done.</div></div>
+<h2 id="partB"><span class="kicker">B</span>Part B — Federated Cox regression</h2>
+<p class="lead">Chile starts each analysis by creating <code class="fn">control.json</code>. Run the four analyses in order, B2 → B5: <b>major regimen change first</b>, then virologic failure.</p>
+<h3 id="B1">B1. Start R and prepare the data</h3>
+<section class="step k-run" data-id="b1a"><div class="rail"><span class="num">11</span></div><div class="sc"><header><span class="badge">Run in R</span><h4>Restart R and set the working directory</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Restart R so Part B starts clean (RStudio: <i>Session → Restart R</i>), then set the same working directory as in Part A.</p><div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code><span class="t-com"># Replace the path with the full path of YOUR working directory.</span>
+<span class="t-com"># Use forward slashes (/), also on Windows, e.g. "C:/Users/your-name/Desktop/chile"</span>
+<span class="t-fn">setwd</span>(<span class="t-str">"<span class="lp">your-working-directory</span>"</span>)</code></pre></div></div></section>
+<section class="step k-run" data-id="b1b"><div class="rail"><span class="num">12</span></div><div class="sc"><header><span class="badge">Run in R</span><h4>Load the scripts and data, and prepare the analysis data sets</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><div class="note">The multiple-imputation lines can take a few minutes. Warning messages can be ignored.</div><div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code><span class="t-fn">source</span>(<span class="t-str">"distributed-analysis-ccasanet.R"</span>)
+<span class="t-fn">source</span>(<span class="t-str">"authentic-distributed-analysis.R"</span>)
+chile.vl = <span class="t-fn">readRDS</span>(<span class="t-str">"chile_all_vl.rds"</span>)
+chile.trt = <span class="t-fn">readRDS</span>(<span class="t-str">"chile_all_trt.rds"</span>)
+setup = <span class="t-fn">readRDS</span>(<span class="t-str">"setup.rds"</span>)
+<span class="t-com"># prepare data for different scenarios</span>
+<span class="t-com"># for Chile</span>
+<span class="t-com">## you can just ignore warning messages</span>
+chile.vl.cc = chile.vl <span class="t-op">%&gt;%</span> <span class="t-fn">subset</span>(!<span class="t-fn">is.na</span>(sex_mode) &amp; !<span class="t-fn">is.na</span>(cd4_v_initial_sqrt) &amp; !<span class="t-fn">is.na</span>(rna_v_initial_log))
+chile.vl.mi = <span class="t-fn">mice.local.merge</span>(<span class="t-fn">mice</span>(chile.vl <span class="t-op">%&gt;%</span> <span class="t-fn">select</span>(<span class="t-fn">all_of</span>(setup[[<span class="t-str">"vl.imp.var"</span>]])), m=setup[[<span class="t-str">"no.of.imputation"</span>]], method = <span class="t-str">"pmm"</span>,
+                                 seed = setup[[<span class="t-str">"seed"</span>]], printFlag = <span class="t-kw">FALSE</span>), m=setup[[<span class="t-str">"no.of.imputation"</span>]])
+chile.trt.cc = chile.trt <span class="t-op">%&gt;%</span> <span class="t-fn">subset</span>(!<span class="t-fn">is.na</span>(sex_mode) &amp; !<span class="t-fn">is.na</span>(cd4_v_initial_sqrt) &amp; !<span class="t-fn">is.na</span>(rna_v_initial_log))
+chile.trt.mi = <span class="t-fn">mice.local.merge</span>(<span class="t-fn">mice</span>(chile.trt <span class="t-op">%&gt;%</span> <span class="t-fn">select</span>(<span class="t-fn">all_of</span>(setup[[<span class="t-str">"trt.imp.var"</span>]])), m=setup[[<span class="t-str">"no.of.imputation"</span>]], method = <span class="t-str">"pmm"</span>,
+                                 seed = setup[[<span class="t-str">"seed"</span>]], printFlag = <span class="t-kw">FALSE</span>), m=setup[[<span class="t-str">"no.of.imputation"</span>]])</code></pre></div></div></section>
+<h3 id="B2">B2. Major Regimen Change — Complete-Case Analysis</h3>
+<p class="phase">Initialization</p>
+<section class="step k-run" data-id="s13"><div class="rail"><span class="num">13</span></div><div class="sc"><header><span class="badge">Run in R</span><h4>Create <code class="fn">control.json</code></h4><label class="done"><input type="checkbox"><span>Done</span></label></header><div class="check"><span class="ck">Check</span><div>A new folder <code class="fn">trt/complete-case</code> now exists in your working directory with <code class="fn">control.json</code> inside. Its “step” should be <b>“initialize”</b>.</div></div><div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code>control <span class="t-op">&lt;-</span> <span class="t-fn">list</span>(project_name = <span class="t-str">'major_regimen_change_distributed_survival_analysis_ccasanet'</span>,
+                step = <span class="t-str">'initialize'</span>,
+                sites = <span class="t-fn">c</span>(<span class="t-str">"chile"</span>, <span class="t-str">"brazil"</span>, <span class="t-str">"mexico"</span>),
+                heterogeneity = <span class="t-kw">TRUE</span>,
+                model = <span class="t-str">'ODAC'</span>,
+                family = <span class="t-str">'cox'</span>,
+                outcome = <span class="t-str">"Surv(ARTchange_status.years, ARTchange_status==\"major treatment change\")"</span>,
+                variables = <span class="t-fn">c</span>(<span class="t-str">'sex_mode'</span>, <span class="t-str">'age'</span>, <span class="t-str">'clinicalAIDS'</span>, <span class="t-str">'cd4_v_initial_sqrt'</span>, <span class="t-str">'rna_v_initial_log'</span>, <span class="t-str">'calendaryear'</span>, <span class="t-str">'initialARTtype'</span>),
+                xlev = <span class="t-fn">list</span>(sex_mode=<span class="t-fn">c</span>(<span class="t-str">'Female'</span>,<span class="t-str">'Male-MSM'</span>, <span class="t-str">'Male-Other'</span>),  clinicalAIDS=<span class="t-fn">c</span>(<span class="t-str">'Not clinical AIDS'</span>,<span class="t-str">'Clinical AIDS'</span>), initialARTtype=<span class="t-fn">c</span>(<span class="t-str">'NNRTI'</span>,<span class="t-str">'PI'</span>,<span class="t-str">'INSTI'</span>)),
+                optim_maxit = <span class="t-num">10000</span>,
+                init_method = <span class="t-str">"meta"</span>,
+                optim_method = <span class="t-str">"Nelder-Mead"</span>, 
+                lead_site = <span class="t-str">"chile"</span>,
+                upload_date = <span class="t-fn">as.character</span>(<span class="t-fn">Sys.time</span>()))
+<span class="t-fn">set.seed</span>(setup[[<span class="t-str">"seed"</span>]])
+<span class="t-fn">pda.setup</span>(leadsite = <span class="t-str">"chile"</span>, control, dir = <span class="t-fn">getwd</span>(), m = <span class="t-num">1</span>, complete = <span class="t-kw">TRUE</span>, outcome = <span class="t-str">"trt"</span>)</code></pre></div></div></section>
+<section class="step k-upload" data-id="s14"><div class="rail"><span class="num">14</span></div><div class="sc"><header><span class="badge">Upload</span><h4>Upload <code class="fn">control.json</code></h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Upload <code class="fn">control.json</code> from your local <code class="fn">trt/complete-case</code> folder to <button type="button" class="od" data-k="cox" data-sub="trt/complete-case" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/trt/complete-case</button>. Create the folder in OneDrive if it is not there yet.</p></div></section>
+<section class="step k-wait" data-id="s15"><div class="rail"><span class="num">15</span></div><div class="sc"><header><span class="badge">Wait</span><h4>Wait for Brazil and Mexico to upload their <code class="fn">_initialize.json</code> files</h4><label class="done"><input type="checkbox"><span>Done</span></label></header></div></section>
+<section class="step k-download" data-id="s16"><div class="rail"><span class="num">16</span></div><div class="sc"><header><span class="badge">Download</span><h4>Download the sites’ initialize files</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Download <code class="fn">brazil_initialize.json</code> and <code class="fn">mexico_initialize.json</code> from <button type="button" class="od" data-k="cox" data-sub="trt/complete-case" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/trt/complete-case</button> into your local <code class="fn">trt/complete-case</code> folder.</p><div class="check"><span class="ck">Check</span><div>Your local <code class="fn">trt/complete-case</code> folder now has:</div></div><div class="files"><span></span><ul><li>brazil_initialize.json</li><li>control.json</li><li>mexico_initialize.json</li></ul></div></div></section>
+<section class="step k-run" data-id="s17"><div class="rail"><span class="num">17</span></div><div class="sc"><header><span class="badge">Run in R</span><h4>Run the local step</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>The same <code class="fn">control.json</code> is updated automatically.</p><div class="check"><span class="ck">Check</span><div><code class="fn">chile_initialize.json</code> now appears in your local <code class="fn">trt/complete-case</code> folder, and the “step” in <code class="fn">trt/complete-case/control.json</code> is <b>“derive”</b>.</div></div><div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code><span class="t-fn">set.seed</span>(setup[[<span class="t-str">"seed"</span>]])
+<span class="t-fn">pda.local</span>(chile.trt.cc, <span class="t-str">"chile"</span>, <span class="t-fn">getwd</span>(), m = <span class="t-num">1</span>, complete = <span class="t-kw">TRUE</span>, outcome = <span class="t-str">"trt"</span>)</code></pre></div></div></section>
+<section class="step k-upload" data-id="s18"><div class="rail"><span class="num">18</span></div><div class="sc"><header><span class="badge">Upload</span><h4>Upload the updated <code class="fn">control.json</code></h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Upload <code class="fn">control.json</code> from your local <code class="fn">trt/complete-case</code> folder to <button type="button" class="od" data-k="cox" data-sub="trt/complete-case" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/trt/complete-case</button>, <b>replacing</b> the old one.</p></div></section>
+<p class="phase">Derivation</p>
+<section class="step k-wait" data-id="s19"><div class="rail"><span class="num">19</span></div><div class="sc"><header><span class="badge">Wait</span><h4>Wait for Brazil and Mexico to upload their <code class="fn">_derive.json</code> files</h4><label class="done"><input type="checkbox"><span>Done</span></label></header></div></section>
+<section class="step k-download" data-id="s20"><div class="rail"><span class="num">20</span></div><div class="sc"><header><span class="badge">Download</span><h4>Download the sites’ derive files</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Download <code class="fn">brazil_derive.json</code> and <code class="fn">mexico_derive.json</code> from <button type="button" class="od" data-k="cox" data-sub="trt/complete-case" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/trt/complete-case</button> into your local <code class="fn">trt/complete-case</code> folder.</p><div class="check"><span class="ck">Check</span><div>Your local <code class="fn">trt/complete-case</code> folder now has:</div></div><div class="files"><span></span><ul><li>brazil_derive.json</li><li>brazil_initialize.json</li><li>chile_initialize.json</li><li>control.json</li><li>mexico_derive.json</li><li>mexico_initialize.json</li></ul></div></div></section>
+<section class="step k-run" data-id="s21"><div class="rail"><span class="num">21</span></div><div class="sc"><header><span class="badge">Run in R</span><h4>Run the derivation step</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><div class="check"><span class="ck">Check</span><div><code class="fn">chile_derive.json</code> now appears in your local <code class="fn">trt/complete-case</code> folder, and the “step” in <code class="fn">trt/complete-case/control.json</code> is <b>“estimate”</b>.</div></div><div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code><span class="t-fn">set.seed</span>(setup[[<span class="t-str">"seed"</span>]])
+<span class="t-fn">pda.derive</span>(chile.trt.cc, <span class="t-str">"chile"</span>, <span class="t-fn">getwd</span>(), m = <span class="t-num">1</span>, complete = <span class="t-kw">TRUE</span>, outcome = <span class="t-str">"trt"</span>)</code></pre></div></div></section>
+<p class="phase">Estimation</p>
+<section class="step k-run" data-id="s22"><div class="rail"><span class="num">22</span></div><div class="sc"><header><span class="badge">Run in R</span><h4>Run the estimation step</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><div class="check"><span class="ck">Check</span><div><code class="fn">chile_estimate.json</code> now appears in <code class="fn">trt/complete-case</code>.</div></div><div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code><span class="t-fn">set.seed</span>(setup[[<span class="t-str">"seed"</span>]])
+<span class="t-fn">pda.estimate</span>(chile.trt.cc, <span class="t-str">"chile"</span>, <span class="t-fn">getwd</span>(), m = <span class="t-num">1</span>, complete = <span class="t-kw">TRUE</span>, outcome = <span class="t-str">"trt"</span>)</code></pre></div></div></section>
+<p class="phase">Results</p>
+<section class="step k-run" data-id="s23"><div class="rail"><span class="num">23</span></div><div class="sc"><header><span class="badge">Run in R</span><h4>Summarize and save the results</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><div class="check"><span class="ck">Check</span><div><code class="fn">trt_dist_cc.rds</code> and <code class="fn">trt_meta_cc.rds</code> now appear in your working directory (not inside <code class="fn">trt</code>).</div></div><div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code>trt.dist.cc = <span class="t-fn">pda.summary</span>(<span class="t-str">"chile"</span>, <span class="t-fn">c</span>(<span class="t-str">"brazil"</span>, <span class="t-str">"mexico"</span>), <span class="t-fn">getwd</span>(), <span class="t-num">1</span>, complete = <span class="t-kw">TRUE</span>, outcome=<span class="t-str">"trt"</span>)
+<span class="t-fn">saveRDS</span>(trt.dist.cc, file = <span class="t-str">"trt_dist_cc.rds"</span>)
+
+trt.meta.cc = <span class="t-fn">meta.mi</span>(<span class="t-fn">dist.meta</span>(<span class="t-fn">c</span>(<span class="t-str">"chile"</span>, <span class="t-str">"brazil"</span>, <span class="t-str">"mexico"</span>), <span class="t-fn">getwd</span>(), <span class="t-num">1</span>, complete = <span class="t-kw">TRUE</span>, outcome=<span class="t-str">"trt"</span>), random = <span class="t-kw">FALSE</span>)
+<span class="t-fn">saveRDS</span>(trt.meta.cc, file = <span class="t-str">"trt_meta_cc.rds"</span>)</code></pre></div></div></section>
+<section class="step k-upload" data-id="s24"><div class="rail"><span class="num">24</span></div><div class="sc"><header><span class="badge">Upload</span><h4>Upload the results</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Upload <code class="fn">trt_dist_cc.rds</code> and <code class="fn">trt_meta_cc.rds</code> to the Cox regression folder <button type="button" class="od" data-k="cox" data-sub="" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression</button> (the parent folder of <code class="fn">vl</code> and <code class="fn">trt</code>).</p></div></section>
+<div class="finish"><span>✓</span><div>You are done with <b>Major Regimen Change, complete-case analysis</b>.</div></div>
+<h3 id="B3">B3. Major Regimen Change — with Multiple Imputation</h3>
+<p class="small">Same procedure as B2, but per imputed data set. The R code handles all 10 imputations in one run; only the downloading and uploading is repeated for each numbered folder <code class="fn">trt/1</code> … <code class="fn">trt/10</code>.</p>
+<p class="phase">Initialization</p>
+<section class="step k-run" data-id="s25"><div class="rail"><span class="num">25</span></div><div class="sc"><header><span class="badge">Run in R</span><h4>Create <code class="fn">control.json</code></h4><label class="done"><input type="checkbox"><span>Done</span></label></header><div class="check"><span class="ck">Check</span><div>New folders <code class="fn">trt/1</code> … <code class="fn">trt/10</code> now exist, each with a <code class="fn">control.json</code>. The “step” in <code class="fn">trt/1/control.json</code> should be <b>“initialize”</b>.</div></div><div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code>control <span class="t-op">&lt;-</span> <span class="t-fn">list</span>(project_name = <span class="t-str">'major_regimen_change_distributed_survival_analysis_ccasanet'</span>,
+                step = <span class="t-str">'initialize'</span>,
+                sites = <span class="t-fn">c</span>(<span class="t-str">"chile"</span>, <span class="t-str">"brazil"</span>, <span class="t-str">"mexico"</span>),
+                heterogeneity = <span class="t-kw">TRUE</span>,
+                model = <span class="t-str">'ODAC'</span>,
+                family = <span class="t-str">'cox'</span>,
+                outcome = <span class="t-str">"Surv(ARTchange_status.years, ARTchange_status==\"major treatment change\")"</span>,
+                variables = <span class="t-fn">c</span>(<span class="t-str">'sex_mode'</span>, <span class="t-str">'age'</span>, <span class="t-str">'clinicalAIDS'</span>, <span class="t-str">'cd4_v_initial_sqrt'</span>, <span class="t-str">'rna_v_initial_log'</span>, <span class="t-str">'calendaryear'</span>, <span class="t-str">'initialARTtype'</span>),
+                xlev = <span class="t-fn">list</span>(sex_mode=<span class="t-fn">c</span>(<span class="t-str">'Female'</span>,<span class="t-str">'Male-MSM'</span>, <span class="t-str">'Male-Other'</span>),  clinicalAIDS=<span class="t-fn">c</span>(<span class="t-str">'Not clinical AIDS'</span>,<span class="t-str">'Clinical AIDS'</span>), initialARTtype=<span class="t-fn">c</span>(<span class="t-str">'NNRTI'</span>,<span class="t-str">'PI'</span>,<span class="t-str">'INSTI'</span>)),
+                optim_maxit = <span class="t-num">10000</span>,
+                init_method = <span class="t-str">"meta"</span>,
+                optim_method = <span class="t-str">"Nelder-Mead"</span>, 
+                lead_site = <span class="t-str">"chile"</span>,
+                upload_date = <span class="t-fn">as.character</span>(<span class="t-fn">Sys.time</span>()))
+<span class="t-fn">set.seed</span>(setup[[<span class="t-str">"seed"</span>]])
+<span class="t-fn">pda.setup</span>(leadsite = <span class="t-str">"chile"</span>, control, dir = <span class="t-fn">getwd</span>(), m = setup[[<span class="t-str">"no.of.imputation"</span>]], outcome = <span class="t-str">"trt"</span>)</code></pre></div></div></section>
+<section class="step k-upload" data-id="s26"><div class="rail"><span class="num">26</span></div><div class="sc"><header><span class="badge">Upload</span><h4>Upload <code class="fn">control.json</code></h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Upload <code class="fn">control.json</code> from each local folder <code class="fn">trt/1</code> … <code class="fn">trt/10</code> to the matching numbered folder <button type="button" class="od" data-k="cox" data-sub="trt/k" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/trt/k</button> (k = 1, …, 10). Create the folder in OneDrive if it is not there yet.</p></div></section>
+<section class="step k-wait" data-id="s27"><div class="rail"><span class="num">27</span></div><div class="sc"><header><span class="badge">Wait</span><h4>Wait for Brazil and Mexico to upload their <code class="fn">_initialize.json</code> files</h4><label class="done"><input type="checkbox"><span>Done</span></label></header></div></section>
+<section class="step k-download" data-id="s28"><div class="rail"><span class="num">28</span></div><div class="sc"><header><span class="badge">Download</span><h4>Download the sites’ initialize files</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Download <code class="fn">brazil_initialize.json</code> and <code class="fn">mexico_initialize.json</code> from each numbered folder <button type="button" class="od" data-k="cox" data-sub="trt/k" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/trt/k</button> into each local folder <code class="fn">trt/1</code> … <code class="fn">trt/10</code>.</p><div class="check"><span class="ck">Check</span><div>Each local folder <code class="fn">trt/1</code> … <code class="fn">trt/10</code> now has:</div></div><div class="files"><span></span><ul><li>brazil_initialize.json</li><li>control.json</li><li>mexico_initialize.json</li></ul></div></div></section>
+<section class="step k-run" data-id="s29"><div class="rail"><span class="num">29</span></div><div class="sc"><header><span class="badge">Run in R</span><h4>Run the local step</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>The same <code class="fn">control.json</code> is updated automatically.</p><div class="check"><span class="ck">Check</span><div><code class="fn">chile_initialize.json</code> now appears in each local folder <code class="fn">trt/1</code> … <code class="fn">trt/10</code>, and the “step” in <code class="fn">trt/1/control.json</code> is <b>“derive”</b>.</div></div><div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code><span class="t-fn">set.seed</span>(setup[[<span class="t-str">"seed"</span>]])
+<span class="t-fn">pda.local</span>(chile.trt.mi, <span class="t-str">"chile"</span>, <span class="t-fn">getwd</span>(), m = setup[[<span class="t-str">"no.of.imputation"</span>]], outcome = <span class="t-str">"trt"</span>)</code></pre></div></div></section>
+<section class="step k-upload" data-id="s30"><div class="rail"><span class="num">30</span></div><div class="sc"><header><span class="badge">Upload</span><h4>Upload the updated <code class="fn">control.json</code></h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Upload <code class="fn">control.json</code> from each local folder <code class="fn">trt/1</code> … <code class="fn">trt/10</code> to the matching folder <button type="button" class="od" data-k="cox" data-sub="trt/k" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/trt/k</button>, <b>replacing</b> the old one.</p></div></section>
+<p class="phase">Derivation</p>
+<section class="step k-wait" data-id="s31"><div class="rail"><span class="num">31</span></div><div class="sc"><header><span class="badge">Wait</span><h4>Wait for Brazil and Mexico to upload their <code class="fn">_derive.json</code> files</h4><label class="done"><input type="checkbox"><span>Done</span></label></header></div></section>
+<section class="step k-download" data-id="s32"><div class="rail"><span class="num">32</span></div><div class="sc"><header><span class="badge">Download</span><h4>Download the sites’ derive files</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Download <code class="fn">brazil_derive.json</code> and <code class="fn">mexico_derive.json</code> from each numbered folder <button type="button" class="od" data-k="cox" data-sub="trt/k" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/trt/k</button> into each local folder <code class="fn">trt/1</code> … <code class="fn">trt/10</code>.</p><div class="check"><span class="ck">Check</span><div>Each local folder <code class="fn">trt/1</code> … <code class="fn">trt/10</code> now has:</div></div><div class="files"><span></span><ul><li>brazil_derive.json</li><li>brazil_initialize.json</li><li>chile_initialize.json</li><li>control.json</li><li>mexico_derive.json</li><li>mexico_initialize.json</li></ul></div></div></section>
+<section class="step k-run" data-id="s33"><div class="rail"><span class="num">33</span></div><div class="sc"><header><span class="badge">Run in R</span><h4>Run the derivation step</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><div class="check"><span class="ck">Check</span><div><code class="fn">chile_derive.json</code> now appears in each local folder <code class="fn">trt/1</code> … <code class="fn">trt/10</code>, and the “step” in <code class="fn">trt/1/control.json</code> is <b>“estimate”</b>.</div></div><div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code><span class="t-fn">set.seed</span>(setup[[<span class="t-str">"seed"</span>]])
+<span class="t-fn">pda.derive</span>(chile.trt.mi, <span class="t-str">"chile"</span>, <span class="t-fn">getwd</span>(), m = setup[[<span class="t-str">"no.of.imputation"</span>]], outcome=<span class="t-str">"trt"</span>)</code></pre></div></div></section>
+<p class="phase">Estimation</p>
+<section class="step k-run" data-id="s34"><div class="rail"><span class="num">34</span></div><div class="sc"><header><span class="badge">Run in R</span><h4>Run the estimation step</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code><span class="t-fn">set.seed</span>(setup[[<span class="t-str">"seed"</span>]])
+<span class="t-fn">pda.estimate</span>(chile.trt.mi, <span class="t-str">"chile"</span>, <span class="t-fn">getwd</span>(), m = setup[[<span class="t-str">"no.of.imputation"</span>]], outcome=<span class="t-str">"trt"</span>)</code></pre></div></div></section>
+<p class="phase">Results</p>
+<section class="step k-run" data-id="s35"><div class="rail"><span class="num">35</span></div><div class="sc"><header><span class="badge">Run in R</span><h4>Summarize and save the results</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><div class="check"><span class="ck">Check</span><div><code class="fn">trt_dist_mi.rds</code> and <code class="fn">trt_meta_mi.rds</code> now appear in your working directory (not inside <code class="fn">trt</code>).</div></div><div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code>trt.dist.mi = <span class="t-fn">pda.summary</span>(<span class="t-str">"chile"</span>, <span class="t-fn">c</span>(<span class="t-str">"brazil"</span>, <span class="t-str">"mexico"</span>), <span class="t-fn">getwd</span>(), m = setup[[<span class="t-str">"no.of.imputation"</span>]], outcome=<span class="t-str">"trt"</span>)
+<span class="t-fn">saveRDS</span>(trt.dist.mi, file = <span class="t-str">"trt_dist_mi.rds"</span>)
+
+trt.meta.mi = <span class="t-fn">meta.mi</span>(<span class="t-fn">dist.meta</span>(<span class="t-fn">c</span>(<span class="t-str">"chile"</span>, <span class="t-str">"brazil"</span>, <span class="t-str">"mexico"</span>), <span class="t-fn">getwd</span>(), m = setup[[<span class="t-str">"no.of.imputation"</span>]], outcome=<span class="t-str">"trt"</span>), random = <span class="t-kw">FALSE</span>)
+<span class="t-fn">saveRDS</span>(trt.meta.mi, file = <span class="t-str">"trt_meta_mi.rds"</span>)</code></pre></div></div></section>
+<section class="step k-upload" data-id="s36"><div class="rail"><span class="num">36</span></div><div class="sc"><header><span class="badge">Upload</span><h4>Upload the results</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Upload <code class="fn">trt_dist_mi.rds</code> and <code class="fn">trt_meta_mi.rds</code> to the Cox regression folder <button type="button" class="od" data-k="cox" data-sub="" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression</button> (the parent folder of <code class="fn">vl</code> and <code class="fn">trt</code>).</p></div></section>
+<div class="finish"><span>✓</span><div>You are done with <b>Major Regimen Change, multiple imputation</b>.</div></div>
+<h3 id="B4">B4. Virologic Failure — Complete-Case Analysis</h3>
+<p class="phase">Initialization</p>
+<section class="step k-run" data-id="s37"><div class="rail"><span class="num">37</span></div><div class="sc"><header><span class="badge">Run in R</span><h4>Create <code class="fn">control.json</code></h4><label class="done"><input type="checkbox"><span>Done</span></label></header><div class="check"><span class="ck">Check</span><div>A new folder <code class="fn">vl/complete-case</code> now exists in your working directory with <code class="fn">control.json</code> inside. Its “step” should be <b>“initialize”</b>.</div></div><div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code>control <span class="t-op">&lt;-</span> <span class="t-fn">list</span>(project_name = <span class="t-str">'virologic_failure_distributed_survival_analysis_ccasanet'</span>,
+            step = <span class="t-str">'initialize'</span>,
+            sites = <span class="t-fn">c</span>(<span class="t-str">"chile"</span>, <span class="t-str">"brazil"</span>, <span class="t-str">"mexico"</span>),
+            heterogeneity = <span class="t-kw">TRUE</span>,
+            model = <span class="t-str">'ODAC'</span>,
+            family = <span class="t-str">'cox'</span>,
+            outcome = <span class="t-str">"Surv(vlfailure_status.years, vlfailure_status==\"virologic failure\")"</span>,
+            variables = <span class="t-fn">c</span>(<span class="t-str">'sex_mode'</span>, <span class="t-str">'age'</span>, <span class="t-str">'clinicalAIDS'</span>, <span class="t-str">'cd4_v_initial_sqrt'</span>, <span class="t-str">'rna_v_initial_log'</span>, <span class="t-str">'calendaryear'</span>, <span class="t-str">'initialARTtype'</span>),
+            xlev = <span class="t-fn">list</span>(sex_mode=<span class="t-fn">c</span>(<span class="t-str">'Female'</span>,<span class="t-str">'Male-MSM'</span>, <span class="t-str">"Male-Other"</span>), clinicalAIDS=<span class="t-fn">c</span>(<span class="t-str">'Not clinical AIDS'</span>,<span class="t-str">'Clinical AIDS'</span>), initialARTtype=<span class="t-fn">c</span>(<span class="t-str">'NNRTI'</span>,<span class="t-str">'PI'</span>,<span class="t-str">'INSTI'</span>)),
+            optim_maxit = <span class="t-num">10000</span>,
+            init_method = <span class="t-str">"meta"</span>,
+            optim_method = <span class="t-str">"Nelder-Mead"</span>,
+            lead_site = <span class="t-str">"chile"</span>,
+            upload_date = <span class="t-fn">as.character</span>(<span class="t-fn">Sys.time</span>()))
+<span class="t-fn">set.seed</span>(setup[[<span class="t-str">"seed"</span>]])
+<span class="t-fn">pda.setup</span>(leadsite = <span class="t-str">"chile"</span>, control, dir = <span class="t-fn">getwd</span>(), m = <span class="t-num">1</span>, complete = <span class="t-kw">TRUE</span>, outcome = <span class="t-str">"vl"</span>)</code></pre></div></div></section>
+<section class="step k-upload" data-id="s38"><div class="rail"><span class="num">38</span></div><div class="sc"><header><span class="badge">Upload</span><h4>Upload <code class="fn">control.json</code></h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Upload <code class="fn">control.json</code> from your local <code class="fn">vl/complete-case</code> folder to <button type="button" class="od" data-k="cox" data-sub="vl/complete-case" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/vl/complete-case</button>. Create the folder in OneDrive if it is not there yet.</p></div></section>
+<section class="step k-wait" data-id="s39"><div class="rail"><span class="num">39</span></div><div class="sc"><header><span class="badge">Wait</span><h4>Wait for Brazil and Mexico to upload their <code class="fn">_initialize.json</code> files</h4><label class="done"><input type="checkbox"><span>Done</span></label></header></div></section>
+<section class="step k-download" data-id="s40"><div class="rail"><span class="num">40</span></div><div class="sc"><header><span class="badge">Download</span><h4>Download the sites’ initialize files</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Download <code class="fn">brazil_initialize.json</code> and <code class="fn">mexico_initialize.json</code> from <button type="button" class="od" data-k="cox" data-sub="vl/complete-case" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/vl/complete-case</button> into your local <code class="fn">vl/complete-case</code> folder.</p><div class="check"><span class="ck">Check</span><div>Your local <code class="fn">vl/complete-case</code> folder now has:</div></div><div class="files"><span></span><ul><li>brazil_initialize.json</li><li>control.json</li><li>mexico_initialize.json</li></ul></div></div></section>
+<section class="step k-run" data-id="s41"><div class="rail"><span class="num">41</span></div><div class="sc"><header><span class="badge">Run in R</span><h4>Run the local step</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>The same <code class="fn">control.json</code> is updated automatically.</p><div class="check"><span class="ck">Check</span><div><code class="fn">chile_initialize.json</code> now appears in your local <code class="fn">vl/complete-case</code> folder, and the “step” in <code class="fn">vl/complete-case/control.json</code> is <b>“derive”</b>.</div></div><div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code><span class="t-fn">set.seed</span>(setup[[<span class="t-str">"seed"</span>]])
+<span class="t-fn">pda.local</span>(chile.vl.cc, <span class="t-str">"chile"</span>, <span class="t-fn">getwd</span>(), m = <span class="t-num">1</span>, complete = <span class="t-kw">TRUE</span>, outcome = <span class="t-str">"vl"</span>)</code></pre></div></div></section>
+<section class="step k-upload" data-id="s42"><div class="rail"><span class="num">42</span></div><div class="sc"><header><span class="badge">Upload</span><h4>Upload the updated <code class="fn">control.json</code></h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Upload <code class="fn">control.json</code> from your local <code class="fn">vl/complete-case</code> folder to <button type="button" class="od" data-k="cox" data-sub="vl/complete-case" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/vl/complete-case</button>, <b>replacing</b> the old one.</p></div></section>
+<p class="phase">Derivation</p>
+<section class="step k-wait" data-id="s43"><div class="rail"><span class="num">43</span></div><div class="sc"><header><span class="badge">Wait</span><h4>Wait for Brazil and Mexico to upload their <code class="fn">_derive.json</code> files</h4><label class="done"><input type="checkbox"><span>Done</span></label></header></div></section>
+<section class="step k-download" data-id="s44"><div class="rail"><span class="num">44</span></div><div class="sc"><header><span class="badge">Download</span><h4>Download the sites’ derive files</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Download <code class="fn">brazil_derive.json</code> and <code class="fn">mexico_derive.json</code> from <button type="button" class="od" data-k="cox" data-sub="vl/complete-case" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/vl/complete-case</button> into your local <code class="fn">vl/complete-case</code> folder.</p><div class="check"><span class="ck">Check</span><div>Your local <code class="fn">vl/complete-case</code> folder now has:</div></div><div class="files"><span></span><ul><li>brazil_derive.json</li><li>brazil_initialize.json</li><li>chile_initialize.json</li><li>control.json</li><li>mexico_derive.json</li><li>mexico_initialize.json</li></ul></div></div></section>
+<section class="step k-run" data-id="s45"><div class="rail"><span class="num">45</span></div><div class="sc"><header><span class="badge">Run in R</span><h4>Run the derivation step</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><div class="check"><span class="ck">Check</span><div><code class="fn">chile_derive.json</code> now appears in your local <code class="fn">vl/complete-case</code> folder, and the “step” in <code class="fn">vl/complete-case/control.json</code> is <b>“estimate”</b>.</div></div><div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code><span class="t-fn">set.seed</span>(setup[[<span class="t-str">"seed"</span>]])
+<span class="t-fn">pda.derive</span>(chile.vl.cc, <span class="t-str">"chile"</span>, <span class="t-fn">getwd</span>(), m = <span class="t-num">1</span>, complete = <span class="t-kw">TRUE</span>, outcome = <span class="t-str">"vl"</span>)</code></pre></div></div></section>
+<p class="phase">Estimation</p>
+<section class="step k-run" data-id="s46"><div class="rail"><span class="num">46</span></div><div class="sc"><header><span class="badge">Run in R</span><h4>Run the estimation step</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><div class="check"><span class="ck">Check</span><div><code class="fn">chile_estimate.json</code> now appears in <code class="fn">vl/complete-case</code>.</div></div><div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code><span class="t-fn">set.seed</span>(setup[[<span class="t-str">"seed"</span>]])
+<span class="t-fn">pda.estimate</span>(chile.vl.cc, <span class="t-str">"chile"</span>, <span class="t-fn">getwd</span>(), m = <span class="t-num">1</span>, complete = <span class="t-kw">TRUE</span>, outcome = <span class="t-str">"vl"</span>)</code></pre></div></div></section>
+<p class="phase">Results</p>
+<section class="step k-run" data-id="s47"><div class="rail"><span class="num">47</span></div><div class="sc"><header><span class="badge">Run in R</span><h4>Summarize and save the results</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><div class="check"><span class="ck">Check</span><div><code class="fn">vl_dist_cc.rds</code> and <code class="fn">vl_meta_cc.rds</code> now appear in your working directory (not inside <code class="fn">vl</code>).</div></div><div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code>vl.dist.cc = <span class="t-fn">pda.summary</span>(<span class="t-str">"chile"</span>, <span class="t-fn">c</span>(<span class="t-str">"brazil"</span>, <span class="t-str">"mexico"</span>), <span class="t-fn">getwd</span>(), <span class="t-num">1</span>, complete = <span class="t-kw">TRUE</span>, outcome=<span class="t-str">"vl"</span>)
+<span class="t-fn">saveRDS</span>(vl.dist.cc, file = <span class="t-str">"vl_dist_cc.rds"</span>)
+
+vl.meta.cc = <span class="t-fn">meta.mi</span>(<span class="t-fn">dist.meta</span>(<span class="t-fn">c</span>(<span class="t-str">"chile"</span>, <span class="t-str">"brazil"</span>, <span class="t-str">"mexico"</span>), <span class="t-fn">getwd</span>(), <span class="t-num">1</span>, complete = <span class="t-kw">TRUE</span>, outcome=<span class="t-str">"vl"</span>), random = <span class="t-kw">FALSE</span>)
+<span class="t-fn">saveRDS</span>(vl.meta.cc, file = <span class="t-str">"vl_meta_cc.rds"</span>)</code></pre></div></div></section>
+<section class="step k-upload" data-id="s48"><div class="rail"><span class="num">48</span></div><div class="sc"><header><span class="badge">Upload</span><h4>Upload the results</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Upload <code class="fn">vl_dist_cc.rds</code> and <code class="fn">vl_meta_cc.rds</code> to the Cox regression folder <button type="button" class="od" data-k="cox" data-sub="" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression</button> (the parent folder of <code class="fn">vl</code> and <code class="fn">trt</code>).</p></div></section>
+<div class="finish"><span>✓</span><div>You are done with <b>Virologic Failure, complete-case analysis</b>.</div></div>
+<h3 id="B5">B5. Virologic Failure — with Multiple Imputation</h3>
+<p class="small">Same procedure as B4, but per imputed data set. The R code handles all 10 imputations in one run; only the downloading and uploading is repeated for each numbered folder <code class="fn">vl/1</code> … <code class="fn">vl/10</code>.</p>
+<p class="phase">Initialization</p>
+<section class="step k-run" data-id="s49"><div class="rail"><span class="num">49</span></div><div class="sc"><header><span class="badge">Run in R</span><h4>Create <code class="fn">control.json</code></h4><label class="done"><input type="checkbox"><span>Done</span></label></header><div class="check"><span class="ck">Check</span><div>New folders <code class="fn">vl/1</code> … <code class="fn">vl/10</code> now exist, each with a <code class="fn">control.json</code>. The “step” in <code class="fn">vl/1/control.json</code> should be <b>“initialize”</b>.</div></div><div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code>control <span class="t-op">&lt;-</span> <span class="t-fn">list</span>(project_name = <span class="t-str">'virologic_failure_distributed_survival_analysis_ccasanet'</span>,
+            step = <span class="t-str">'initialize'</span>,
+            sites = <span class="t-fn">c</span>(<span class="t-str">"chile"</span>, <span class="t-str">"brazil"</span>, <span class="t-str">"mexico"</span>),
+            heterogeneity = <span class="t-kw">TRUE</span>,
+            model = <span class="t-str">'ODAC'</span>,
+            family = <span class="t-str">'cox'</span>,
+            outcome = <span class="t-str">"Surv(vlfailure_status.years, vlfailure_status==\"virologic failure\")"</span>,
+            variables = <span class="t-fn">c</span>(<span class="t-str">'sex_mode'</span>, <span class="t-str">'age'</span>, <span class="t-str">'clinicalAIDS'</span>, <span class="t-str">'cd4_v_initial_sqrt'</span>, <span class="t-str">'rna_v_initial_log'</span>, <span class="t-str">'calendaryear'</span>, <span class="t-str">'initialARTtype'</span>),
+            xlev = <span class="t-fn">list</span>(sex_mode=<span class="t-fn">c</span>(<span class="t-str">'Female'</span>,<span class="t-str">'Male-MSM'</span>, <span class="t-str">"Male-Other"</span>), clinicalAIDS=<span class="t-fn">c</span>(<span class="t-str">'Not clinical AIDS'</span>,<span class="t-str">'Clinical AIDS'</span>), initialARTtype=<span class="t-fn">c</span>(<span class="t-str">'NNRTI'</span>,<span class="t-str">'PI'</span>,<span class="t-str">'INSTI'</span>)),
+            optim_maxit = <span class="t-num">10000</span>,
+            init_method = <span class="t-str">"meta"</span>,
+            optim_method = <span class="t-str">"Nelder-Mead"</span>,
+            lead_site = <span class="t-str">"chile"</span>,
+            upload_date = <span class="t-fn">as.character</span>(<span class="t-fn">Sys.time</span>()))
+<span class="t-fn">set.seed</span>(setup[[<span class="t-str">"seed"</span>]])
+<span class="t-fn">pda.setup</span>(leadsite = <span class="t-str">"chile"</span>, control, dir = <span class="t-fn">getwd</span>(), m = setup[[<span class="t-str">"no.of.imputation"</span>]], outcome = <span class="t-str">"vl"</span>)</code></pre></div></div></section>
+<section class="step k-upload" data-id="s50"><div class="rail"><span class="num">50</span></div><div class="sc"><header><span class="badge">Upload</span><h4>Upload <code class="fn">control.json</code></h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Upload <code class="fn">control.json</code> from each local folder <code class="fn">vl/1</code> … <code class="fn">vl/10</code> to the matching numbered folder <button type="button" class="od" data-k="cox" data-sub="vl/k" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/vl/k</button> (k = 1, …, 10). Create the folder in OneDrive if it is not there yet.</p></div></section>
+<section class="step k-wait" data-id="s51"><div class="rail"><span class="num">51</span></div><div class="sc"><header><span class="badge">Wait</span><h4>Wait for Brazil and Mexico to upload their <code class="fn">_initialize.json</code> files</h4><label class="done"><input type="checkbox"><span>Done</span></label></header></div></section>
+<section class="step k-download" data-id="s52"><div class="rail"><span class="num">52</span></div><div class="sc"><header><span class="badge">Download</span><h4>Download the sites’ initialize files</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Download <code class="fn">brazil_initialize.json</code> and <code class="fn">mexico_initialize.json</code> from each numbered folder <button type="button" class="od" data-k="cox" data-sub="vl/k" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/vl/k</button> into each local folder <code class="fn">vl/1</code> … <code class="fn">vl/10</code>.</p><div class="check"><span class="ck">Check</span><div>Each local folder <code class="fn">vl/1</code> … <code class="fn">vl/10</code> now has:</div></div><div class="files"><span></span><ul><li>brazil_initialize.json</li><li>control.json</li><li>mexico_initialize.json</li></ul></div></div></section>
+<section class="step k-run" data-id="s53"><div class="rail"><span class="num">53</span></div><div class="sc"><header><span class="badge">Run in R</span><h4>Run the local step</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>The same <code class="fn">control.json</code> is updated automatically.</p><div class="check"><span class="ck">Check</span><div><code class="fn">chile_initialize.json</code> now appears in each local folder <code class="fn">vl/1</code> … <code class="fn">vl/10</code>, and the “step” in <code class="fn">vl/1/control.json</code> is <b>“derive”</b>.</div></div><div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code><span class="t-fn">set.seed</span>(setup[[<span class="t-str">"seed"</span>]])
+<span class="t-fn">pda.local</span>(chile.vl.mi, <span class="t-str">"chile"</span>, <span class="t-fn">getwd</span>(), m = setup[[<span class="t-str">"no.of.imputation"</span>]], outcome = <span class="t-str">"vl"</span>)</code></pre></div></div></section>
+<section class="step k-upload" data-id="s54"><div class="rail"><span class="num">54</span></div><div class="sc"><header><span class="badge">Upload</span><h4>Upload the updated <code class="fn">control.json</code></h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Upload <code class="fn">control.json</code> from each local folder <code class="fn">vl/1</code> … <code class="fn">vl/10</code> to the matching folder <button type="button" class="od" data-k="cox" data-sub="vl/k" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/vl/k</button>, <b>replacing</b> the old one.</p></div></section>
+<p class="phase">Derivation</p>
+<section class="step k-wait" data-id="s55"><div class="rail"><span class="num">55</span></div><div class="sc"><header><span class="badge">Wait</span><h4>Wait for Brazil and Mexico to upload their <code class="fn">_derive.json</code> files</h4><label class="done"><input type="checkbox"><span>Done</span></label></header></div></section>
+<section class="step k-download" data-id="s56"><div class="rail"><span class="num">56</span></div><div class="sc"><header><span class="badge">Download</span><h4>Download the sites’ derive files</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Download <code class="fn">brazil_derive.json</code> and <code class="fn">mexico_derive.json</code> from each numbered folder <button type="button" class="od" data-k="cox" data-sub="vl/k" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/vl/k</button> into each local folder <code class="fn">vl/1</code> … <code class="fn">vl/10</code>.</p><div class="check"><span class="ck">Check</span><div>Each local folder <code class="fn">vl/1</code> … <code class="fn">vl/10</code> now has:</div></div><div class="files"><span></span><ul><li>brazil_derive.json</li><li>brazil_initialize.json</li><li>chile_initialize.json</li><li>control.json</li><li>mexico_derive.json</li><li>mexico_initialize.json</li></ul></div></div></section>
+<section class="step k-run" data-id="s57"><div class="rail"><span class="num">57</span></div><div class="sc"><header><span class="badge">Run in R</span><h4>Run the derivation step</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><div class="check"><span class="ck">Check</span><div><code class="fn">chile_derive.json</code> now appears in each local folder <code class="fn">vl/1</code> … <code class="fn">vl/10</code>, and the “step” in <code class="fn">vl/1/control.json</code> is <b>“estimate”</b>.</div></div><div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code><span class="t-fn">set.seed</span>(setup[[<span class="t-str">"seed"</span>]])
+<span class="t-fn">pda.derive</span>(chile.vl.mi, <span class="t-str">"chile"</span>, <span class="t-fn">getwd</span>(), m = setup[[<span class="t-str">"no.of.imputation"</span>]], outcome=<span class="t-str">"vl"</span>)</code></pre></div></div></section>
+<p class="phase">Estimation</p>
+<section class="step k-run" data-id="s58"><div class="rail"><span class="num">58</span></div><div class="sc"><header><span class="badge">Run in R</span><h4>Run the estimation step</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code><span class="t-fn">set.seed</span>(setup[[<span class="t-str">"seed"</span>]])
+<span class="t-fn">pda.estimate</span>(chile.vl.mi, <span class="t-str">"chile"</span>, <span class="t-fn">getwd</span>(), m = setup[[<span class="t-str">"no.of.imputation"</span>]], outcome=<span class="t-str">"vl"</span>)</code></pre></div></div></section>
+<p class="phase">Results</p>
+<section class="step k-run" data-id="s59"><div class="rail"><span class="num">59</span></div><div class="sc"><header><span class="badge">Run in R</span><h4>Summarize and save the results</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><div class="check"><span class="ck">Check</span><div><code class="fn">vl_dist_mi.rds</code> and <code class="fn">vl_meta_mi.rds</code> now appear in your working directory (not inside <code class="fn">vl</code>).</div></div><div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code>vl.dist.mi = <span class="t-fn">pda.summary</span>(<span class="t-str">"chile"</span>, <span class="t-fn">c</span>(<span class="t-str">"brazil"</span>, <span class="t-str">"mexico"</span>), <span class="t-fn">getwd</span>(), m = setup[[<span class="t-str">"no.of.imputation"</span>]], outcome=<span class="t-str">"vl"</span>)
+<span class="t-fn">saveRDS</span>(vl.dist.mi, file = <span class="t-str">"vl_dist_mi.rds"</span>)
+
+vl.meta.mi = <span class="t-fn">meta.mi</span>(<span class="t-fn">dist.meta</span>(<span class="t-fn">c</span>(<span class="t-str">"chile"</span>, <span class="t-str">"brazil"</span>, <span class="t-str">"mexico"</span>), <span class="t-fn">getwd</span>(), m = setup[[<span class="t-str">"no.of.imputation"</span>]], outcome=<span class="t-str">"vl"</span>), random = <span class="t-kw">FALSE</span>)
+<span class="t-fn">saveRDS</span>(vl.meta.mi, file = <span class="t-str">"vl_meta_mi.rds"</span>)</code></pre></div></div></section>
+<section class="step k-upload" data-id="s60"><div class="rail"><span class="num">60</span></div><div class="sc"><header><span class="badge">Upload</span><h4>Upload the results</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Upload <code class="fn">vl_dist_mi.rds</code> and <code class="fn">vl_meta_mi.rds</code> to the Cox regression folder <button type="button" class="od" data-k="cox" data-sub="" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression</button> (the parent folder of <code class="fn">vl</code> and <code class="fn">trt</code>).</p></div></section>
+<div class="finish"><span>✓</span><div>You are done with <b>Virologic Failure, multiple imputation</b>.</div></div>
+<h2 id="summary"><span class="kicker">✓</span>Summary: everything you upload</h2>
+<table class="sum"><thead><tr><th>Analysis</th><th>OneDrive folder</th><th>Files</th></tr></thead><tbody><tr><th>Part A</th><td><button type="button" class="od" data-k="cif" data-sub="" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cumulative-incidence-function/implementation</button></td><td><code class="fn">chile-federated-cumulative-incidence-function.RData</code><br><code class="fn">chile-pooled-cumulative-incidence-function.RData</code></td></tr><tr><th>Major Regimen Change, complete case</th><td><button type="button" class="od" data-k="cox" data-sub="trt/complete-case" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/trt/complete-case</button></td><td><code class="fn">control.json (twice: initial, then updated)</code></td></tr><tr><th>Major Regimen Change, MI</th><td><button type="button" class="od" data-k="cox" data-sub="trt/1" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/trt/1</button> … <code class="fn">trt/10</code></td><td><code class="fn">control.json in each folder (twice)</code></td></tr><tr><th>Virologic Failure, complete case</th><td><button type="button" class="od" data-k="cox" data-sub="vl/complete-case" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/vl/complete-case</button></td><td><code class="fn">control.json (twice: initial, then updated)</code></td></tr><tr><th>Virologic Failure, MI</th><td><button type="button" class="od" data-k="cox" data-sub="vl/1" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/vl/1</button> … <code class="fn">vl/10</code></td><td><code class="fn">control.json in each folder (twice)</code></td></tr><tr><th>Results</th><td><button type="button" class="od" data-k="cox" data-sub="" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression</button></td><td><code class="fn">trt_dist_cc.rds</code><br><code class="fn">trt_meta_cc.rds</code><br><code class="fn">trt_dist_mi.rds</code><br><code class="fn">trt_meta_mi.rds</code><br><code class="fn">vl_dist_cc.rds</code><br><code class="fn">vl_meta_cc.rds</code><br><code class="fn">vl_dist_mi.rds</code><br><code class="fn">vl_meta_mi.rds</code></td></tr></tbody></table>
+<footer class="foot">Questions or errors? Contact Kaixing Liu (coordinating site, VUMC).</footer>
+</main>
+<div id="toast" role="status"></div>
+<script>(function(){
+  // Snapshot of the untouched page, used to save a finalized copy.
+  var PRISTINE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  var DEFAULT_ROOT = '<OneDrive shared folder>';
+  var DEFAULTS = {root: DEFAULT_ROOT, prep: 'preparation', cif: 'federated-cumulative-incidence-function/implementation', cox: 'federated-cox-regression'};
+  var site = document.body.getAttribute('data-site');
+  var Site = site.charAt(0).toUpperCase() + site.slice(1);
+  var CFG = JSON.parse(document.getElementById('od-config').textContent);
+  var editing = !CFG.finalized || location.hash === '#edit';
+
+  function store(k, v){ try{ if(v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){ return null; } }
+  function clean(p){ return String(p || '').trim().replace(/^["']|["']$/g, '').replace(/\\/g, '/').replace(/\/+$/, '').replace(/^\/+(?=[^/])/, function(m){ return m; }); }
+  function seg(p){ return clean(p).replace(/^\/+/, ''); }
+  function esc(s){ return s.replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function rootSet(){ return CFG.root && CFG.root !== DEFAULT_ROOT; }
+
+  function toast(msg){ var t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('on'); }, 1400); }
+  function copyText(txt, done){
+    function fallback(){ var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(e){} document.body.removeChild(ta); done(); }
+    if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(txt).then(done, fallback); } else { fallback(); }
+  }
+
+  // ---- OneDrive paths
+  function pathParts(k, sub){
+    var parts = [];
+    if(k && CFG[k]) parts.push(seg(CFG[k]));
+    if(sub) parts.push(sub);
+    return parts.filter(Boolean);
+  }
+  function renderPaths(){
+    var set = rootSet();
+    document.querySelectorAll('.od').forEach(function(el){
+      var rest = pathParts(el.getAttribute('data-k'), el.getAttribute('data-sub'));
+      var root = set ? clean(CFG.root) : DEFAULT_ROOT;
+      var full = [root].concat(rest).join('/');
+      el.setAttribute('data-path', full);
+      el.innerHTML = (set ? esc(root) : '<span class="ph">' + esc(root) + '</span>') + (rest.length ? '/' + esc(rest.join('/')) : '');
+    });
+    document.getElementById('unset').hidden = set;
+  }
+  document.addEventListener('click', function(e){
+    var od = e.target.closest('.od');
+    if(od){ copyText(od.getAttribute('data-path'), function(){ toast('Path copied'); }); return; }
+    var cb = e.target.closest('.copy');
+    if(cb){ var code = cb.parentNode.querySelector('code').innerText; copyText(code, function(){ cb.textContent = 'Copied'; cb.classList.add('ok'); setTimeout(function(){ cb.textContent = 'Copy'; cb.classList.remove('ok'); }, 1300); }); }
+  });
+
+  // ---- coordinator settings panel
+  var panel = document.getElementById('cfg');
+  if(editing){
+    panel.hidden = false;
+    panel.querySelectorAll('input[data-cfg]').forEach(function(inp){
+      var k = inp.getAttribute('data-cfg');
+      inp.value = (k === 'root' && !rootSet()) ? '' : (CFG[k] || '');
+      inp.addEventListener('input', function(){
+        CFG[k] = inp.value.trim() || (k === 'root' ? DEFAULT_ROOT : DEFAULTS[k]);
+        document.getElementById('cfgmsg').textContent = '';
+        renderPaths();
+      });
+    });
+    document.getElementById('cfgreset').addEventListener('click', function(){
+      Object.keys(DEFAULTS).forEach(function(k){ CFG[k] = DEFAULTS[k]; });
+      panel.querySelectorAll('input[data-cfg]').forEach(function(inp){ var k = inp.getAttribute('data-cfg'); inp.value = k === 'root' ? '' : DEFAULTS[k]; });
+      renderPaths();
+    });
+    document.getElementById('dl').addEventListener('click', function(){
+      var msg = document.getElementById('cfgmsg');
+      if(!rootSet()){ msg.textContent = 'Fill in the shared folder first.'; return; }
+      var out = {root: clean(CFG.root), prep: seg(CFG.prep), cif: seg(CFG.cif), cox: seg(CFG.cox), finalized: true};
+      var json = JSON.stringify(out).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
+      var htmlOut = PRISTINE.replace(/(<script id="od-config" type="application\/json">)[\s\S]*?(<\/script>)/, function(_, a, b){ return a + json + b; });
+      var blob = new Blob([htmlOut], {type: 'text/html'});
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'protocol-CCASAnet-' + Site + '.html';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+      msg.textContent = 'Saved protocol-CCASAnet-' + Site + '.html';
+    });
+  }
+  // header line with the shared folder (finalized copies only)
+  var rl = document.querySelector('.rootline'); if(rl) rl.hidden = !CFG.finalized;
+
+  // ---- local working directory → setwd()
+  var LPK = 'fedproto-lp-' + site;
+  var lpin = document.getElementById('lpin');
+  function renderLP(v){
+    var p = clean(v);
+    document.querySelectorAll('.lp').forEach(function(el){ el.textContent = p || 'your-working-directory'; el.classList.toggle('set', !!p); });
+  }
+  if(lpin){
+    var saved = store(LPK) || '';
+    lpin.value = saved; renderLP(saved);
+    lpin.addEventListener('input', function(){ renderLP(lpin.value); store(LPK, clean(lpin.value)); });
+  }
+
+  // ---- progress
+  var DK = 'fedproto-done-' + site;
+  var done = {};
+  try{ done = JSON.parse(store(DK) || '{}') || {}; }catch(e){ done = {}; }
+  var steps = Array.prototype.slice.call(document.querySelectorAll('.step'));
+  function renderProg(){
+    var n = 0;
+    steps.forEach(function(st){ var on = !!done[st.getAttribute('data-id')]; st.classList.toggle('is-done', on); st.querySelector('.done input').checked = on; if(on) n++; });
+    document.querySelector('.ptxt').textContent = n + ' of ' + steps.length + ' steps done';
+    document.querySelector('.bar i').style.width = (100 * n / steps.length) + '%';
+  }
+  steps.forEach(function(st){
+    st.querySelector('.done input').addEventListener('change', function(e){
+      var id = st.getAttribute('data-id');
+      if(e.target.checked) done[id] = 1; else delete done[id];
+      store(DK, JSON.stringify(done)); renderProg();
+    });
+  });
+  var rb = document.getElementById('reset'), armed = false;
+  rb.addEventListener('click', function(){
+    if(!armed){ armed = true; rb.textContent = 'Click again to clear all ticks'; setTimeout(function(){ armed = false; rb.textContent = 'Reset progress'; }, 3000); return; }
+    done = {}; store(DK, '{}'); armed = false; rb.textContent = 'Reset progress'; renderProg();
+  });
+
+  renderPaths(); renderProg();
+})();
+</script></body></html>

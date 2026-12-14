@@ -30,8 +30,11 @@ pda.setup = function(leadsite, control, dir, m, complete = FALSE, outcome){
   }  
   ctrl_tmp = control
   file_path <- ifelse(complete, 
-                      sprintf("federated_learning_experiments_with_sites/%s/complete-case", outcome),
-                      sprintf("federated_learning_experiments_with_sites/%s", outcome))  
+                      #sprintf("federated_learning_experiments_with_sites/%s/complete-case", outcome),
+                      sprintf("federated_learning_experiments_with_sites/rerun-oct2026/federated-cox-regression/%s/complete-case", outcome),
+                      #sprintf("federated_learning_experiments_with_sites/%s", outcome)
+                      sprintf("federated_learning_experiments_with_sites/rerun-oct2026/federated-cox-regression/%s", outcome)
+                      )  
   newdir = paste(dir, "/", outcome, sep = "")
   if(!dir.exists(newdir)){
     dir.create(newdir)
@@ -65,8 +68,10 @@ pda.setup = function(leadsite, control, dir, m, complete = FALSE, outcome){
 pda.local = function(dat.list, localsite, dir, m, complete = FALSE, outcome){
   json_name <- sprintf("%s_initialize.json", localsite)
   file_path <- ifelse(complete, 
-                      sprintf("federated_learning_experiments_with_sites/%s/complete-case", outcome),
-                      sprintf("federated_learning_experiments_with_sites/%s", outcome))
+                      #sprintf("federated_learning_experiments_with_sites/%s/complete-case", outcome),
+                      sprintf("federated_learning_experiments_with_sites/rerun-oct2026/federated-cox-regression/%s/complete-case", outcome),
+                      #sprintf("federated_learning_experiments_with_sites/%s", outcome)
+                      sprintf("federated_learning_experiments_with_sites/rerun-oct2026/federated-cox-regression/%s", outcome))
   if(complete){
     message(sprintf("📢 We are conducting distributed stratified Cox regression for the outcome '%s' based on complete cases.", ifelse(outcome=="vl", "Virological Failure", "Major Regimen Change")))    
   }
@@ -90,8 +95,8 @@ pda.local = function(dat.list, localsite, dir, m, complete = FALSE, outcome){
       }
       else{
         message(sprintf(
-          "✅ [%s] You can now upload the  updated control.json  regarding the %i-th imputed data set to the OneDrive folder, %s.",
-          localsite, i, file_path))
+          "✅ [%s] You can now upload the  updated control.json  regarding the %i-th imputed data set to the OneDrive folder, %s/%i.",
+          localsite, i, file_path, i))
       }
     }
   }
@@ -131,8 +136,10 @@ pda.derive = function(dat.list, localsite, dir, m, complete = FALSE, outcome){
   }  
   json_name <- sprintf("%s_derive.json", localsite)
   file_path <- ifelse(complete, 
-                      sprintf("federated_learning_experiments_with_sites/%s/complete-case", outcome),
-                      sprintf("federated_learning_experiments_with_sites/%s", outcome))  
+                      #sprintf("federated_learning_experiments_with_sites/%s/complete-case", outcome),
+                      sprintf("federated_learning_experiments_with_sites/rerun-oct2026/federated-cox-regression/%s/complete-case", outcome),
+                      #sprintf("federated_learning_experiments_with_sites/%s", outcome)
+                      sprintf("federated_learning_experiments_with_sites/rerun-oct2026/federated-cox-regression/%s", outcome))  
   if(!complete){
     if(length(dat.list)!=m){
       stop("Check the number of imputed datasets.")
@@ -218,7 +225,7 @@ pda.summary = function(leadsite, localsites, dir, m, complete = FALSE, outcome){
   else{
     message(sprintf("📢 We are conducting distributed stratified Cox regression for the outcome '%s' with multiple imputation.", ifelse(outcome=="vl", "Virological Failure", "Major Regimen Change")))
   }  
-  file_path <- sprintf("federated_learning_experiments_with_sites/%s", outcome)      
+  file_path <- sprintf("federated_learning_experiments_with_sites/rerun-oct2026/federated-cox-regression/%s", outcome)      
   results = vector("list", m)
   size = vector("numeric", length = 1+length(localsites))
   if(!complete){
@@ -290,7 +297,7 @@ dist.meta = function(sites, dir, m, complete = FALSE, outcome){
   else{
     message(sprintf("📢 We are conducting meta-analysis for the outcome '%s' with multiple imputation.", ifelse(outcome=="vl", "Virological Failure", "Major Regimen Change")))
   }  
-  file_path <- sprintf("federated_learning_experiments_with_sites/%s", outcome)    
+  file_path <- sprintf("federated_learning_experiments_with_sites/rerun-oct2026/federated-cox-regression/%s", outcome)    
   results = vector("list", length(sites))
   if(!complete){
     for(j in 1:length(sites)){

@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Kaixing Liu">
+<title>Protocol — VUMC</title>
+<script id="od-config" type="application/json">{"root":"federated_learning_experiments_with_sites/rerun-oct2026","prep":"preparation","cif":"federated-cif","cox":"federated-cox-regression","finalized":true}</script>
+<style>:root{
+  --bg:#fbfaf7; --panel:#ffffff; --ink:#1d1f23; --muted:#5d6370; --line:#e4e1da; --soft:#f2efe8;
+  --accent:#1f5f8b; --code-bg:#f4f2ec; --code-ink:#24292f;
+  --run:#2b2f36; --download:#1f6fb2; --upload:#1e8a4c; --wait:#b7791f; --do:#6b5bb5;
+  --c-com:#8a8f98; --c-str:#a2461c; --c-fn:#1f5f8b; --c-num:#7c3aed; --c-kw:#b4235a; --c-op:#5d6370;
+  --hi:#fff2b3; --hi-ink:#6b4e00; --ok:#1e8a4c;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#16181c; --panel:#1d2025; --ink:#e7e8ea; --muted:#a1a7b3; --line:#30343b; --soft:#23262c;
+    --accent:#7fb6e0; --code-bg:#121417; --code-ink:#e3e6ea;
+    --run:#c9ced8; --download:#6fb1ea; --upload:#5cc68a; --wait:#e2b25b; --do:#a99cf0;
+    --c-com:#7c838f; --c-str:#e8a07a; --c-fn:#7fb6e0; --c-num:#c4a7ff; --c-kw:#f08bb0; --c-op:#a1a7b3;
+    --hi:#4a3d10; --hi-ink:#ffe08a; --ok:#5cc68a;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;display:flex;justify-content:center;gap:40px;padding:0 16px}
+main{width:100%;max-width:800px;min-width:0;padding:40px 0 80px}
+a{color:var(--accent)}
+code,.fn,pre,.od{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+code.fn,p code,li code{font-size:.86em;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:.05em .35em;white-space:nowrap}
+
+/* sidebar */
+.side{width:230px;flex:none;display:none}
+@media (min-width:1100px){.side{display:block}}
+.side-in{position:sticky;top:0;padding:40px 0;max-height:100vh;overflow:auto}
+.side-site{font-weight:700;font-size:1.05rem;margin-bottom:12px}
+.side ol{list-style:none;margin:0;padding:0}
+.side li a{display:block;color:var(--muted);text-decoration:none;font-size:.88rem;padding:3px 0;line-height:1.35}
+.side li a:hover{color:var(--ink)}
+.side li.l2{margin-top:10px}.side li.l2 a{color:var(--ink);font-weight:600}
+.side li.l3 a{padding-left:12px}
+.prog{margin-top:24px;font-size:.82rem;color:var(--muted)}
+.bar{height:6px;background:var(--soft);border-radius:3px;overflow:hidden;margin-bottom:6px;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
+.linkbtn{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;font-size:.82rem;margin-top:4px;display:block}
+
+/* header */
+.top{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:28px}
+.eyebrow{margin:0;color:var(--muted);font-size:.8rem;letter-spacing:.06em;text-transform:uppercase}
+h1{font-size:2.1rem;line-height:1.15;margin:.2em 0 .2em;letter-spacing:-.01em}
+.sub{margin:0;color:var(--muted)}
+.meta{margin:.6em 0 0;font-size:.85rem;color:var(--muted)}
+h2{font-size:1.5rem;margin:56px 0 12px;padding-top:8px;border-top:2px solid var(--ink);display:flex;align-items:baseline;gap:12px;letter-spacing:-.005em}
+h2 .kicker{font-size:.8rem;font-weight:700;color:var(--bg);background:var(--ink);border-radius:4px;padding:1px 7px;transform:translateY(-3px)}
+h3{font-size:1.15rem;margin:40px 0 10px}
+p.lead{font-size:1.02rem}
+.small{font-size:.88rem;color:var(--muted)}
+ol.parts li{margin:4px 0}
+ol.rules{padding-left:1.3em}ol.rules li{margin:6px 0}
+
+/* config panel */
+.cfg{background:var(--panel);border:2px dashed var(--accent);border-radius:10px;padding:18px 20px;margin:0 0 28px}
+.cfg h2{border:0;margin:0 0 6px;padding:0;font-size:1.15rem}
+.cfg .for{font-size:.8rem;font-weight:500;color:var(--muted)}
+.cfg p{margin:.3em 0 1em;font-size:.92rem}
+.cfg-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.cfg-grid{grid-template-columns:1fr}}
+.cfg label{font-size:.82rem;font-weight:600;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+input[type=text]{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+input[type=text]:focus{outline:2px solid var(--accent);outline-offset:1px}
+.cfg-act{display:flex;align-items:center;gap:16px;margin-top:14px;flex-wrap:wrap}
+.cfg-act .linkbtn{margin:0}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:9px 16px;font:600 .9rem system-ui,sans-serif;cursor:pointer}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn{color:#0d1a24}}
+.warnbar{background:var(--hi);color:var(--hi-ink);border-radius:8px;padding:10px 14px;font-size:.9rem;margin-bottom:20px}
+
+/* OneDrive path chips */
+.od{display:inline;font-size:.84em;background:transparent;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:4px;padding:.05em .4em;cursor:copy;word-break:break-all;text-align:left;line-height:1.5}
+.od:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.od .ph{background:var(--hi);color:var(--hi-ink);border-radius:3px;padding:0 .2em}
+
+/* legend */
+.legend{display:flex;flex-direction:column;gap:6px;margin:8px 0 10px}
+.lg{font-size:.9rem;color:var(--muted);display:flex;align-items:center;gap:10px}
+.lg .badge{min-width:92px;text-align:center}
+
+/* folder tree */
+.tree{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px;font-size:.92rem;display:flex;flex-direction:column;gap:6px}
+.tree .i1{padding-left:20px}.tree .i2{padding-left:40px}
+.tc{color:var(--muted);font-size:.82rem;margin-left:6px}
+
+/* steps */
+.phase{margin:22px 0 6px;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.step{display:flex;gap:14px;margin:0;position:relative}
+.rail{flex:none;width:30px;display:flex;flex-direction:column;align-items:center}
+.rail::after{content:"";flex:1;width:2px;background:var(--line);margin:4px 0}
+.num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:700;background:var(--panel);border:2px solid var(--kc);color:var(--kc);margin-top:12px}
+.sc{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--kc);border-radius:8px;padding:12px 16px 14px;margin:6px 0 10px}
+.sc header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sc h4{margin:0;font-size:1rem;flex:1;min-width:200px;font-weight:600}
+.sc p{margin:.5em 0}
+.badge{font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--kc);border:1.5px solid var(--kc);border-radius:999px;padding:1px 9px;white-space:nowrap}
+.k-run{--kc:var(--run)}.k-download{--kc:var(--download)}.k-upload{--kc:var(--upload)}.k-wait{--kc:var(--wait)}.k-do{--kc:var(--do)}.k-check{--kc:var(--do)}
+.k-wait .sc{background:transparent;border-style:dashed;border-left-style:solid}
+.done{font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:5px;cursor:pointer;user-select:none}
+.done input{width:16px;height:16px;accent-color:var(--ok);cursor:pointer}
+.step.is-done .sc{opacity:.55}
+.step.is-done .num{background:var(--ok);border-color:var(--ok);color:#fff}
+
+.check{display:flex;gap:10px;align-items:flex-start;margin:10px 0 4px;font-size:.92rem}
+.ck{flex:none;font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:var(--soft);border:1px solid var(--line);color:var(--muted);border-radius:4px;padding:1px 6px;margin-top:2px}
+.files{margin:2px 0 6px 58px}
+.files span:empty{display:none}
+.files ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.files li{font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 7px}
+@media (max-width:640px){.files{margin-left:0}}
+.note{font-size:.88rem;color:var(--muted);margin:8px 0;padding-left:10px;border-left:3px solid var(--line)}
+
+/* code */
+.code{position:relative;margin:10px 0 2px}
+.code pre{margin:0;background:var(--code-bg);color:var(--code-ink);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.55}
+.copy{position:absolute;top:6px;right:6px;font:600 .72rem system-ui,sans-serif;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:3px 8px;cursor:pointer;opacity:.9}
+.copy:hover{color:var(--ink)}
+.copy.ok{color:var(--ok);border-color:var(--ok)}
+.t-com{color:var(--c-com);font-style:italic}.t-str{color:var(--c-str)}.t-fn{color:var(--c-fn)}.t-num{color:var(--c-num)}.t-kw{color:var(--c-kw)}.t-op{color:var(--c-op)}
+.lp{background:var(--hi);color:var(--hi-ink);border-radius:3px}
+.lp.set{background:transparent;color:inherit}
+.lpbox{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.lpbox label{font-size:.85rem;color:var(--muted)}
+
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:8px 0}
+th,td{text-align:left;vertical-align:top;padding:7px 10px;border-bottom:1px solid var(--line)}
+table.dl th{width:38%;font-weight:600;color:var(--muted)}
+table.sum thead th{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+table.sum tbody th{font-weight:600}
+@media (max-width:640px){table.sum,table.sum tbody,table.sum tr,table.sum td,table.sum th{display:block;width:100%}table.sum thead{display:none}table.sum tr{border-bottom:1px solid var(--line);padding:6px 0}table.sum td,table.sum th{border:0;padding:3px 0}}
+
+.finish{display:flex;align-items:center;gap:10px;margin:14px 0 8px 44px;padding:10px 14px;border-radius:8px;background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ink);font-size:.95rem}
+.finish span{color:var(--ok);font-weight:800}
+@media (max-width:640px){.finish{margin-left:0}}
+.foot{margin-top:60px;padding-top:16px;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);font-size:.85rem;padding:8px 14px;border-radius:6px;opacity:0;pointer-events:none;transition:all .2s}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media print{
+  body{display:block;background:#fff}.side,.copy,.done,#cfg,.warnbar,#toast,.lpbox{display:none!important}
+  main{max-width:none;padding:0}.step{break-inside:avoid}.code pre{white-space:pre-wrap}
+}
+.code pre{padding-top:30px}
+
+@media (max-width:640px){
+  code.fn,p code,li code{white-space:normal;overflow-wrap:anywhere}
+  table.dl,table.dl tbody,table.dl tr,table.dl th,table.dl td{display:block;width:100%}
+  table.dl th{border:0;padding:8px 0 0}table.dl td{padding:2px 0 8px}
+  h1{font-size:1.7rem}
+  .step{gap:8px}.rail{width:24px}.num{width:24px;height:24px;font-size:.7rem}
+  .sc{padding:10px 12px}
+}
+@media (max-width:640px){.sc h4{min-width:0;flex-basis:100%;order:3}.done{margin-left:auto}}
+.cfg-sub{font-size:.85rem!important;color:var(--muted);margin:16px 0 8px!important}
+.links{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+.lrow{display:flex;align-items:center;gap:16px;padding:12px 16px;border-top:1px solid var(--line)}
+.lrow:first-child{border-top:0}
+.lname{flex:1;min-width:0}
+.lname b{display:block;font-size:.95rem}
+.lname span{display:block;font-size:.82rem;color:var(--muted);margin-bottom:4px}
+.olink{flex:none;font:600 .85rem system-ui,sans-serif;text-decoration:none;color:#fff;background:var(--accent);border-radius:6px;padding:7px 12px;white-space:nowrap}
+.olink:hover{filter:brightness(1.08)}
+.olink.off{background:var(--hi);color:var(--hi-ink);cursor:default}
+.lrow.via-root .olink{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .olink:not(.off){color:#0d1a24}:root:not([data-theme="light"]) .lrow.via-root .olink{color:var(--accent)}}
+@media (max-width:640px){.lrow{flex-direction:column;align-items:stretch;gap:8px}.olink{text-align:center}}
+@media print{.olink{display:none}}
+dl.ts{margin:12px 0}dl.ts dt{font-weight:600;margin-top:14px}dl.ts dd{margin:4px 0 0;color:var(--ink);font-size:.95rem}
+</style>
+</head>
+<body data-site="vumc" data-name="VUMC">
+<aside class="side">
+  <div class="side-in">
+    <div class="side-site">VUMC</div>
+    <nav><ol><li class="l2"><a href="#overview">Your role</a></li><li class="l2"><a href="#prep">Before the session</a></li><li class="l2"><a href="#partA">Part A — Cumulative incidence function (you run)</a></li><li class="l2"><a href="#partB">Part B — Federated Cox regression (you monitor)</a></li><li class="l3"><a href="#B1">B1. Major Regimen Change — Complete-Case Analysis</a></li><li class="l3"><a href="#B2">B2. Major Regimen Change — with Multiple Imputation</a></li><li class="l3"><a href="#B3">B3. Virologic Failure — Complete-Case Analysis</a></li><li class="l3"><a href="#B4">B4. Virologic Failure — with Multiple Imputation</a></li><li class="l2"><a href="#trouble">Troubleshooting</a></li></ol></nav>
+    <div class="prog"><div class="bar"><i></i></div><span class="ptxt">0 steps done</span>
+    <button type="button" id="reset" class="linkbtn">Reset progress</button></div>
+  </div>
+</aside>
+<main>
+<header class="top">
+  <p class="eyebrow">CCASAnet · Federated analysis rerun</p>
+  <h1>Protocol for VUMC</h1>
+  <p class="sub">Data coordinating site · Cumulative incidence function and federated Cox regression · run and monitor</p>
+  <p class="meta">Kaixing Liu · October 16, 2026<span class="rootline"> · Shared folder: <button type="button" class="od" data-k="" data-sub="" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;</button></span></p>
+</header>
+
+<section id="cfg" class="cfg" hidden="">
+  <h2>OneDrive folder settings <span class="for">for the coordinator</span></h2>
+  <p>Fill in the shared OneDrive folder. Every path in this protocol updates as you type. Then click <b>Download finalized protocol</b> and share that file . The finalized file hides this panel; add <code>#edit</code> to the end of its address to open it again.</p>
+  <div class="cfg-grid">
+    <label>Shared folder (root)<input data-cfg="root" type="text" spellcheck="false" placeholder="e.g. CCASAnet/federated-rerun-2026"></label>
+    <label>Preparation folder<input data-cfg="prep" type="text" spellcheck="false"></label>
+    <label>Part A (CIF) exchange folder<input data-cfg="cif" type="text" spellcheck="false"></label>
+    <label>Part B (Cox) folder<input data-cfg="cox" type="text" spellcheck="false"></label>
+  </div>
+  <div class="cfg-act"><button type="button" id="dl" class="btn">Download finalized protocol</button>
+  <button type="button" id="cfgreset" class="linkbtn">Restore defaults</button><span id="cfgmsg" class="small"></span></div>
+</section>
+
+<div id="unset" class="warnbar" hidden="">The OneDrive shared folder has not been filled in yet; paths show a placeholder.</div>
+
+<h2 id="overview"><span class="kicker">0</span>Your role</h2>
+
+<p>VUMC is the <b>data coordinating site</b>. Use this protocol to run your part of the analysis and to track where every site is.</p>
+<ol class="parts">
+<li><a href="#partA"><b>Part A — Cumulative incidence function:</b></a> you <b>run</b> the pooling step. You collect each site’s time points, merge them into <code class="fn">pooled-time.RData</code>, and send it back.</li>
+<li><a href="#partB"><b>Part B — Federated Cox regression:</b></a> you <b>monitor</b>. Chile leads; Brazil and Mexico respond. Tick each stage as the files appear in OneDrive, and use the <a href="#trouble">troubleshooting</a> section when a site gets stuck.</li>
+</ol>
+<p>Order for the sites: Part A, then Part B in the order major regimen change (complete case → MI), then virologic failure (complete case → MI).</p>
+<h3 id="folders">OneDrive folders</h3>
+<div class="tree">
+<div><button type="button" class="od" data-k="" data-sub="" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;</button> <span class="tc">shared folder</span></div>
+<div class="i1"><button type="button" class="od" data-k="prep" data-sub="for-brazil" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/preparation/for-brazil</button>, <code class="fn">for-chile</code>, <code class="fn">for-mexico</code> <span class="tc">site start-up files</span></div>
+<div class="i1"><button type="button" class="od" data-k="cif" data-sub="" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cumulative-incidence-function/implementation</button> <span class="tc">Part A exchange</span></div>
+<div class="i1"><button type="button" class="od" data-k="cox" data-sub="" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression</button> <span class="tc">Part B; Chile’s final results land here</span></div>
+<div class="i2"><button type="button" class="od" data-k="cox" data-sub="trt/complete-case" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/trt/complete-case</button>, <code class="fn">trt/1</code> … <code class="fn">trt/10</code></div>
+<div class="i2"><button type="button" class="od" data-k="cox" data-sub="vl/complete-case" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/vl/complete-case</button>, <code class="fn">vl/1</code> … <code class="fn">vl/10</code></div>
+</div>
+<h2 id="prep"><span class="kicker">P</span>Before the session</h2>
+<section class="step k-do" data-id="v1"><div class="rail"><span class="num">1</span></div><div class="sc"><header><span class="badge">Do</span><h4>Set up the OneDrive folders</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Create the folders shown above. Pre-creating the Part B analysis folders (<code class="fn">trt/complete-case</code>, <code class="fn">trt/1</code> … <code class="fn">trt/10</code>, and the same under <code class="fn">vl</code>) saves Chile a step.</p></div></section>
+<section class="step k-upload" data-id="v2"><div class="rail"><span class="num">2</span></div><div class="sc"><header><span class="badge">Upload</span><h4>Fill each site’s preparation folder</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Each site’s data file should be visible to that site only. Check the folder’s sharing settings.</p><table class="dl"><tbody><tr><th><button type="button" class="od" data-k="prep" data-sub="for-brazil" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/preparation/for-brazil</button></th><td><code class="fn">federated-cumulative-incidence-function.R</code><br><code class="fn">distributed-analysis-ccasanet.R</code><br><code class="fn">authentic-distributed-analysis.R</code><br><code class="fn">brazil_all_trt.rds</code><br><code class="fn">brazil_all_vl.rds</code><br><code class="fn">setup.rds</code><br><code class="fn">protocol-CCASAnet-Brazil.html</code> (finalized)</td></tr><tr><th><button type="button" class="od" data-k="prep" data-sub="for-chile" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/preparation/for-chile</button></th><td><code class="fn">federated-cumulative-incidence-function.R</code><br><code class="fn">distributed-analysis-ccasanet.R</code><br><code class="fn">authentic-distributed-analysis.R</code><br><code class="fn">chile_all_trt.rds</code><br><code class="fn">chile_all_vl.rds</code><br><code class="fn">setup.rds</code><br><code class="fn">protocol-CCASAnet-Chile.html</code> (finalized)</td></tr><tr><th><button type="button" class="od" data-k="prep" data-sub="for-mexico" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/preparation/for-mexico</button></th><td><code class="fn">federated-cumulative-incidence-function.R</code><br><code class="fn">distributed-analysis-ccasanet.R</code><br><code class="fn">authentic-distributed-analysis.R</code><br><code class="fn">mexico_all_trt.rds</code><br><code class="fn">mexico_all_vl.rds</code><br><code class="fn">setup.rds</code><br><code class="fn">protocol-CCASAnet-Mexico.html</code> (finalized)</td></tr></tbody></table></div></section>
+<section class="step k-do" data-id="v3"><div class="rail"><span class="num">3</span></div><div class="sc"><header><span class="badge">Do</span><h4>Finalize the three site protocols</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Open each site’s protocol, enter the shared folder in the settings panel, click <b>Download finalized protocol</b>, and put the result in that site’s preparation folder.</p></div></section>
+<section class="step k-do" data-id="v4"><div class="rail"><span class="num">4</span></div><div class="sc"><header><span class="badge">Do</span><h4>Prepare your own working directory</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Choose a folder on your computer and put <code class="fn">federated-cumulative-incidence-function.R</code> in it (it defines <code class="fn">merge_time_CIF</code>).</p><div class="lpbox"><label for="lpin">Type the full path of this folder here to fill it into the R code below (optional):</label>
+<input id="lpin" type="text" spellcheck="false" autocomplete="off" placeholder="e.g. /Users/your-name/Desktop/vumc"></div></div></section>
+<h2 id="partA"><span class="kicker">A</span>Part A — Cumulative incidence function (you run)</h2>
+<section class="step k-run" data-id="a1"><div class="rail"><span class="num">5</span></div><div class="sc"><header><span class="badge">Run in R</span><h4>Start R and load the script</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code><span class="t-com"># Replace the path with the full path of YOUR working directory.</span>
+<span class="t-com"># Use forward slashes (/), also on Windows, e.g. "C:/Users/your-name/Desktop/vumc"</span>
+<span class="t-fn">setwd</span>(<span class="t-str">"<span class="lp">your-working-directory</span>"</span>)
+
+<span class="t-fn">source</span>(<span class="t-str">"federated-cumulative-incidence-function.R"</span>)</code></pre></div></div></section>
+<p class="phase">Round 1 · site time points</p>
+<section class="step k-wait" data-id="a2"><div class="rail"><span class="num">6</span></div><div class="sc"><header><span class="badge">Wait</span><h4>Wait for all three sites to upload their time points</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Each site uploads one file to <button type="button" class="od" data-k="cif" data-sub="" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cumulative-incidence-function/implementation</button>:</p><div class="files"><span></span><ul><li>brazil-federated-cumulative-incidence-function.RData</li><li>chile-federated-cumulative-incidence-function.RData</li><li>mexico-federated-cumulative-incidence-function.RData</li></ul></div></div></section>
+<section class="step k-download" data-id="a3"><div class="rail"><span class="num">7</span></div><div class="sc"><header><span class="badge">Download</span><h4>Download the three files</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Download them from <button type="button" class="od" data-k="cif" data-sub="" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cumulative-incidence-function/implementation</button> into your working directory.</p></div></section>
+<section class="step k-run" data-id="a4"><div class="rail"><span class="num">8</span></div><div class="sc"><header><span class="badge">Run in R</span><h4>Merge the time points into <code class="fn">pooled-time.RData</code></h4><label class="done"><input type="checkbox"><span>Done</span></label></header><div class="check"><span class="ck">Check</span><div><code class="fn">pooled-time.RData</code> now appears in your working directory.</div></div><div class="note">Each site file contains one list named after the site (<code class="fn">brazil</code>, <code class="fn">chile</code>, <code class="fn">mexico</code>), so the time points are read as <code class="fn">brazil$trt.time</code> etc.</div><div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code><span class="t-fn">load</span>(file = <span class="t-str">"brazil-federated-cumulative-incidence-function.RData"</span>)
+<span class="t-fn">load</span>(file = <span class="t-str">"chile-federated-cumulative-incidence-function.RData"</span>)
+<span class="t-fn">load</span>(file = <span class="t-str">"mexico-federated-cumulative-incidence-function.RData"</span>)
+
+pooled.time = <span class="t-fn">vector</span>(mode = <span class="t-str">"list"</span>)
+
+pooled.time$trt = <span class="t-fn">merge_time_CIF</span>(<span class="t-fn">list</span>(brazil$trt.time, chile$trt.time, mexico$trt.time))
+pooled.time$vl = <span class="t-fn">merge_time_CIF</span>(<span class="t-fn">list</span>(brazil$vl.time, chile$vl.time, mexico$vl.time))
+
+<span class="t-fn">save</span>(pooled.time, file = <span class="t-str">"pooled-time.RData"</span>)</code></pre></div></div></section>
+<section class="step k-upload" data-id="a5"><div class="rail"><span class="num">9</span></div><div class="sc"><header><span class="badge">Upload</span><h4>Upload <code class="fn">pooled-time.RData</code></h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Upload it to <button type="button" class="od" data-k="cif" data-sub="" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cumulative-incidence-function/implementation</button>, then tell the sites it is ready.</p></div></section>
+<p class="phase">Round 2 · site summaries at the pooled time points</p>
+<section class="step k-wait" data-id="a6"><div class="rail"><span class="num">10</span></div><div class="sc"><header><span class="badge">Wait</span><h4>Wait for all three sites to upload their pooled summaries</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Each site uploads one more file to <button type="button" class="od" data-k="cif" data-sub="" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cumulative-incidence-function/implementation</button>:</p><div class="files"><span></span><ul><li>brazil-pooled-cumulative-incidence-function.RData</li><li>chile-pooled-cumulative-incidence-function.RData</li><li>mexico-pooled-cumulative-incidence-function.RData</li></ul></div></div></section>
+<section class="step k-download" data-id="a7"><div class="rail"><span class="num">11</span></div><div class="sc"><header><span class="badge">Download</span><h4>Download and load the pooled summaries</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>Download them from <button type="button" class="od" data-k="cif" data-sub="" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cumulative-incidence-function/implementation</button> into your working directory and load them. They are the inputs for the federated cumulative incidence function.</p><div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code><span class="t-fn">load</span>(file = <span class="t-str">"brazil-pooled-cumulative-incidence-function.RData"</span>)
+<span class="t-fn">load</span>(file = <span class="t-str">"chile-pooled-cumulative-incidence-function.RData"</span>)
+<span class="t-fn">load</span>(file = <span class="t-str">"mexico-pooled-cumulative-incidence-function.RData"</span>)
+<span class="t-com"># objects now in memory: brazil.pooled, chile.pooled, mexico.pooled</span></code></pre></div></div></section>
+<div class="note">When Part A is complete, <button type="button" class="od" data-k="cif" data-sub="" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cumulative-incidence-function/implementation</button> holds 7 files: 3 × <code class="fn">*-federated-cumulative-incidence-function.RData</code>, <code class="fn">pooled-time.RData</code>, 3 × <code class="fn">*-pooled-cumulative-incidence-function.RData</code>.</div>
+<div class="finish"><span>✓</span><div>Part A is done.</div></div>
+<h2 id="partB"><span class="kicker">B</span>Part B — Federated Cox regression (you monitor)</h2>
+<p class="lead">For each analysis, tick a stage once its files are in OneDrive. If a stage stalls, the <i>If stuck</i> line says whom to nudge and what to check first.</p>
+<h3 id="B1">B1. Major Regimen Change — Complete-Case Analysis</h3>
+<section class="step k-check" data-id="s12"><div class="rail"><span class="num">12</span></div><div class="sc"><header><span class="badge">Check</span><h4>Chile has uploaded <code class="fn">control.json</code> — step “initialize”</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>In <button type="button" class="od" data-k="cox" data-sub="trt/complete-case" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/trt/complete-case</button>:</p><div class="files"><span></span><ul><li>control.json</li></ul></div><div class="note"><b>If stuck:</b> Chile has not run the set-up step or has not uploaded yet.</div></div></section>
+<section class="step k-check" data-id="s13"><div class="rail"><span class="num">13</span></div><div class="sc"><header><span class="badge">Check</span><h4>Brazil and Mexico have uploaded their initialize files</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>In <button type="button" class="od" data-k="cox" data-sub="trt/complete-case" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/trt/complete-case</button>, added:</p><div class="files"><span></span><ul><li>brazil_initialize.json</li><li>mexico_initialize.json</li></ul></div><div class="note"><b>If stuck:</b> the site’s local <code class="fn">control.json</code> may not say “initialize” (stale copy or wrong folder). See <a href="#trouble">troubleshooting</a>.</div></div></section>
+<section class="step k-check" data-id="s14"><div class="rail"><span class="num">14</span></div><div class="sc"><header><span class="badge">Check</span><h4>Chile has uploaded the updated <code class="fn">control.json</code> — step “derive”</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p><code class="fn">control.json</code> in <button type="button" class="od" data-k="cox" data-sub="trt/complete-case" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/trt/complete-case</button> has been replaced (newer modified time).</p><div class="note"><b>If stuck:</b> Chile must download both initialize files before running the local step. Check that Chile replaced rather than added a second copy.</div></div></section>
+<section class="step k-check" data-id="s15"><div class="rail"><span class="num">15</span></div><div class="sc"><header><span class="badge">Check</span><h4>Brazil and Mexico have uploaded their derive files</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>In <button type="button" class="od" data-k="cox" data-sub="trt/complete-case" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/trt/complete-case</button>, added:</p><div class="files"><span></span><ul><li>brazil_derive.json</li><li>mexico_derive.json</li></ul></div><div class="note"><b>If stuck:</b> the site may still have the old <code class="fn">control.json</code>: its “step” must be “derive”. Watch for <code class="fn">control (1).json</code>.</div></div></section>
+<section class="step k-check" data-id="s16"><div class="rail"><span class="num">16</span></div><div class="sc"><header><span class="badge">Check</span><h4>Chile has uploaded the results</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>In <button type="button" class="od" data-k="cox" data-sub="" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression</button> (not inside <code class="fn">trt</code>):</p><div class="files"><span></span><ul><li>trt_dist_cc.rds</li><li>trt_meta_cc.rds</li></ul></div><div class="note">These come from <code class="fn">pda.derive</code>, <code class="fn">pda.estimate</code> and the summary step, all run by Chile. The meta-analysis uses <code class="fn">meta.mi(..., random = FALSE)</code>.</div></div></section>
+<div class="note">End state of <button type="button" class="od" data-k="cox" data-sub="trt/complete-case" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/trt/complete-case</button>: <code class="fn">control.json</code>, <code class="fn">brazil_initialize.json</code>, <code class="fn">mexico_initialize.json</code>, <code class="fn">brazil_derive.json</code>, <code class="fn">mexico_derive.json</code>.</div>
+<div class="finish"><span>✓</span><div><b>Major Regimen Change, complete-case analysis</b> is done.</div></div>
+<h3 id="B2">B2. Major Regimen Change — with Multiple Imputation</h3>
+<section class="step k-check" data-id="s17"><div class="rail"><span class="num">17</span></div><div class="sc"><header><span class="badge">Check</span><h4>Chile has uploaded <code class="fn">control.json</code> — step “initialize”</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>In <button type="button" class="od" data-k="cox" data-sub="trt" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/trt</button> → each of <code class="fn">1</code> … <code class="fn">10</code> in <b>every</b> numbered folder (10 of each):</p><div class="files"><span></span><ul><li>control.json</li></ul></div><div class="note"><b>If stuck:</b> Chile has not run the set-up step or has not uploaded yet.</div></div></section>
+<section class="step k-check" data-id="s18"><div class="rail"><span class="num">18</span></div><div class="sc"><header><span class="badge">Check</span><h4>Brazil and Mexico have uploaded their initialize files</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>In <button type="button" class="od" data-k="cox" data-sub="trt" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/trt</button> → each of <code class="fn">1</code> … <code class="fn">10</code> in <b>every</b> numbered folder (10 of each), added:</p><div class="files"><span></span><ul><li>brazil_initialize.json</li><li>mexico_initialize.json</li></ul></div><div class="note"><b>If stuck:</b> the site’s local <code class="fn">control.json</code> may not say “initialize” (stale copy or wrong folder). See <a href="#trouble">troubleshooting</a>.</div></div></section>
+<section class="step k-check" data-id="s19"><div class="rail"><span class="num">19</span></div><div class="sc"><header><span class="badge">Check</span><h4>Chile has uploaded the updated <code class="fn">control.json</code> — step “derive”</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p><code class="fn">control.json</code> in <button type="button" class="od" data-k="cox" data-sub="trt" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/trt</button> → each of <code class="fn">1</code> … <code class="fn">10</code> has been replaced (newer modified time); check all 10.</p><div class="note"><b>If stuck:</b> Chile must download both initialize files before running the local step. Check that Chile replaced rather than added a second copy.</div></div></section>
+<section class="step k-check" data-id="s20"><div class="rail"><span class="num">20</span></div><div class="sc"><header><span class="badge">Check</span><h4>Brazil and Mexico have uploaded their derive files</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>In <button type="button" class="od" data-k="cox" data-sub="trt" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/trt</button> → each of <code class="fn">1</code> … <code class="fn">10</code> in <b>every</b> numbered folder (10 of each), added:</p><div class="files"><span></span><ul><li>brazil_derive.json</li><li>mexico_derive.json</li></ul></div><div class="note"><b>If stuck:</b> the site may still have the old <code class="fn">control.json</code>: its “step” must be “derive”. Watch for <code class="fn">control (1).json</code>.</div></div></section>
+<section class="step k-check" data-id="s21"><div class="rail"><span class="num">21</span></div><div class="sc"><header><span class="badge">Check</span><h4>Chile has uploaded the results</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>In <button type="button" class="od" data-k="cox" data-sub="" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression</button> (not inside <code class="fn">trt</code>):</p><div class="files"><span></span><ul><li>trt_dist_mi.rds</li><li>trt_meta_mi.rds</li></ul></div><div class="note">These come from <code class="fn">pda.derive</code>, <code class="fn">pda.estimate</code> and the summary step, all run by Chile. The meta-analysis uses <code class="fn">meta.mi(..., random = FALSE)</code>.</div></div></section>
+<div class="note">End state of <button type="button" class="od" data-k="cox" data-sub="trt" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/trt</button> → each of <code class="fn">1</code> … <code class="fn">10</code>: <code class="fn">control.json</code>, <code class="fn">brazil_initialize.json</code>, <code class="fn">mexico_initialize.json</code>, <code class="fn">brazil_derive.json</code>, <code class="fn">mexico_derive.json</code> — in each numbered folder.</div>
+<div class="finish"><span>✓</span><div><b>Major Regimen Change, multiple imputation</b> is done.</div></div>
+<h3 id="B3">B3. Virologic Failure — Complete-Case Analysis</h3>
+<section class="step k-check" data-id="s22"><div class="rail"><span class="num">22</span></div><div class="sc"><header><span class="badge">Check</span><h4>Chile has uploaded <code class="fn">control.json</code> — step “initialize”</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>In <button type="button" class="od" data-k="cox" data-sub="vl/complete-case" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/vl/complete-case</button>:</p><div class="files"><span></span><ul><li>control.json</li></ul></div><div class="note"><b>If stuck:</b> Chile has not run the set-up step or has not uploaded yet.</div></div></section>
+<section class="step k-check" data-id="s23"><div class="rail"><span class="num">23</span></div><div class="sc"><header><span class="badge">Check</span><h4>Brazil and Mexico have uploaded their initialize files</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>In <button type="button" class="od" data-k="cox" data-sub="vl/complete-case" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/vl/complete-case</button>, added:</p><div class="files"><span></span><ul><li>brazil_initialize.json</li><li>mexico_initialize.json</li></ul></div><div class="note"><b>If stuck:</b> the site’s local <code class="fn">control.json</code> may not say “initialize” (stale copy or wrong folder). See <a href="#trouble">troubleshooting</a>.</div></div></section>
+<section class="step k-check" data-id="s24"><div class="rail"><span class="num">24</span></div><div class="sc"><header><span class="badge">Check</span><h4>Chile has uploaded the updated <code class="fn">control.json</code> — step “derive”</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p><code class="fn">control.json</code> in <button type="button" class="od" data-k="cox" data-sub="vl/complete-case" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/vl/complete-case</button> has been replaced (newer modified time).</p><div class="note"><b>If stuck:</b> Chile must download both initialize files before running the local step. Check that Chile replaced rather than added a second copy.</div></div></section>
+<section class="step k-check" data-id="s25"><div class="rail"><span class="num">25</span></div><div class="sc"><header><span class="badge">Check</span><h4>Brazil and Mexico have uploaded their derive files</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>In <button type="button" class="od" data-k="cox" data-sub="vl/complete-case" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/vl/complete-case</button>, added:</p><div class="files"><span></span><ul><li>brazil_derive.json</li><li>mexico_derive.json</li></ul></div><div class="note"><b>If stuck:</b> the site may still have the old <code class="fn">control.json</code>: its “step” must be “derive”. Watch for <code class="fn">control (1).json</code>.</div></div></section>
+<section class="step k-check" data-id="s26"><div class="rail"><span class="num">26</span></div><div class="sc"><header><span class="badge">Check</span><h4>Chile has uploaded the results</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>In <button type="button" class="od" data-k="cox" data-sub="" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression</button> (not inside <code class="fn">vl</code>):</p><div class="files"><span></span><ul><li>vl_dist_cc.rds</li><li>vl_meta_cc.rds</li></ul></div><div class="note">These come from <code class="fn">pda.derive</code>, <code class="fn">pda.estimate</code> and the summary step, all run by Chile. The meta-analysis uses <code class="fn">meta.mi(..., random = FALSE)</code>.</div></div></section>
+<div class="note">End state of <button type="button" class="od" data-k="cox" data-sub="vl/complete-case" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/vl/complete-case</button>: <code class="fn">control.json</code>, <code class="fn">brazil_initialize.json</code>, <code class="fn">mexico_initialize.json</code>, <code class="fn">brazil_derive.json</code>, <code class="fn">mexico_derive.json</code>.</div>
+<div class="finish"><span>✓</span><div><b>Virologic Failure, complete-case analysis</b> is done.</div></div>
+<h3 id="B4">B4. Virologic Failure — with Multiple Imputation</h3>
+<section class="step k-check" data-id="s27"><div class="rail"><span class="num">27</span></div><div class="sc"><header><span class="badge">Check</span><h4>Chile has uploaded <code class="fn">control.json</code> — step “initialize”</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>In <button type="button" class="od" data-k="cox" data-sub="vl" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/vl</button> → each of <code class="fn">1</code> … <code class="fn">10</code> in <b>every</b> numbered folder (10 of each):</p><div class="files"><span></span><ul><li>control.json</li></ul></div><div class="note"><b>If stuck:</b> Chile has not run the set-up step or has not uploaded yet.</div></div></section>
+<section class="step k-check" data-id="s28"><div class="rail"><span class="num">28</span></div><div class="sc"><header><span class="badge">Check</span><h4>Brazil and Mexico have uploaded their initialize files</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>In <button type="button" class="od" data-k="cox" data-sub="vl" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/vl</button> → each of <code class="fn">1</code> … <code class="fn">10</code> in <b>every</b> numbered folder (10 of each), added:</p><div class="files"><span></span><ul><li>brazil_initialize.json</li><li>mexico_initialize.json</li></ul></div><div class="note"><b>If stuck:</b> the site’s local <code class="fn">control.json</code> may not say “initialize” (stale copy or wrong folder). See <a href="#trouble">troubleshooting</a>.</div></div></section>
+<section class="step k-check" data-id="s29"><div class="rail"><span class="num">29</span></div><div class="sc"><header><span class="badge">Check</span><h4>Chile has uploaded the updated <code class="fn">control.json</code> — step “derive”</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p><code class="fn">control.json</code> in <button type="button" class="od" data-k="cox" data-sub="vl" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/vl</button> → each of <code class="fn">1</code> … <code class="fn">10</code> has been replaced (newer modified time); check all 10.</p><div class="note"><b>If stuck:</b> Chile must download both initialize files before running the local step. Check that Chile replaced rather than added a second copy.</div></div></section>
+<section class="step k-check" data-id="s30"><div class="rail"><span class="num">30</span></div><div class="sc"><header><span class="badge">Check</span><h4>Brazil and Mexico have uploaded their derive files</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>In <button type="button" class="od" data-k="cox" data-sub="vl" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/vl</button> → each of <code class="fn">1</code> … <code class="fn">10</code> in <b>every</b> numbered folder (10 of each), added:</p><div class="files"><span></span><ul><li>brazil_derive.json</li><li>mexico_derive.json</li></ul></div><div class="note"><b>If stuck:</b> the site may still have the old <code class="fn">control.json</code>: its “step” must be “derive”. Watch for <code class="fn">control (1).json</code>.</div></div></section>
+<section class="step k-check" data-id="s31"><div class="rail"><span class="num">31</span></div><div class="sc"><header><span class="badge">Check</span><h4>Chile has uploaded the results</h4><label class="done"><input type="checkbox"><span>Done</span></label></header><p>In <button type="button" class="od" data-k="cox" data-sub="" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression</button> (not inside <code class="fn">vl</code>):</p><div class="files"><span></span><ul><li>vl_dist_mi.rds</li><li>vl_meta_mi.rds</li></ul></div><div class="note">These come from <code class="fn">pda.derive</code>, <code class="fn">pda.estimate</code> and the summary step, all run by Chile. The meta-analysis uses <code class="fn">meta.mi(..., random = FALSE)</code>.</div></div></section>
+<div class="note">End state of <button type="button" class="od" data-k="cox" data-sub="vl" title="Click to copy this OneDrive path">&lt;OneDrive shared folder&gt;/federated-cox-regression/vl</button> → each of <code class="fn">1</code> … <code class="fn">10</code>: <code class="fn">control.json</code>, <code class="fn">brazil_initialize.json</code>, <code class="fn">mexico_initialize.json</code>, <code class="fn">brazil_derive.json</code>, <code class="fn">mexico_derive.json</code> — in each numbered folder.</div>
+<div class="finish"><span>✓</span><div><b>Virologic Failure, multiple imputation</b> is done.</div></div>
+<h2 id="trouble"><span class="kicker">?</span>Troubleshooting</h2>
+<p>Ask the site to run these lines in their R console and share the output. They are read-only.</p>
+<div class="code"><button class="copy" type="button" aria-label="Copy code">Copy</button><pre><code><span class="t-fn">getwd</span>()                                        <span class="t-com"># is this the working directory?</span>
+<span class="t-fn">list.files</span>()                                   <span class="t-com"># scripts, data and setup.rds should be listed</span>
+<span class="t-fn">list.files</span>(<span class="t-str">"trt/complete-case"</span>)                <span class="t-com"># files R can see in an analysis folder</span>
+jsonlite::<span class="t-fn">fromJSON</span>(<span class="t-str">"trt/complete-case/control.json"</span>)$step   <span class="t-com"># current step in a control.json</span></code></pre></div>
+<dl class="ts"><dt>“step” in a site’s <code class="fn">control.json</code> is wrong</dt><dd>The site has a stale copy. Have them download <code class="fn">control.json</code> again and replace the old file. Browsers often save the new one as <code class="fn">control (1).json</code>: delete the old file and rename the new one.</dd><dt><code>cannot open file</code> / <code>No such file or directory</code></dt><dd>Wrong working directory, or the folder was nested on download (e.g. <code class="fn">trt/complete-case/complete-case</code> after unzipping). Check <code class="fn">getwd()</code> and <code class="fn">list.files("trt/complete-case")</code>.</dd><dt><code>object 'brazil.trt.cc' not found</code> (or similar)</dt><dd>R was restarted. The site reruns section B1 of their protocol (working directory + data preparation), then repeats the failed step.</dd><dt>MI analysis stalls with no error</dt><dd>One numbered folder is missing a file. Count the files across <code class="fn">1</code> … <code class="fn">10</code> in OneDrive; the missing upload is usually a single folder.</dd><dt>A site uploaded <code class="fn">control.json</code> by mistake</dt><dd>Only Chile’s version is valid. Restore it from OneDrive’s version history, or ask Chile to upload it again.</dd><dt>A data file (<code class="fn">*_all_*.rds</code>) was uploaded to a shared folder</dt><dd>Delete it right away, then remove it from the OneDrive recycle bin too.</dd><dt>Warnings during data preparation</dt><dd>Expected (the original protocols say they can be ignored). Only a red <code>Error</code> needs action.</dd></dl>
+
+</main>
+<div id="toast" role="status"></div>
+<script>(function(){
+  // Snapshot of the untouched page, used to save a finalized copy.
+  var PRISTINE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  var DEFAULT_ROOT = '<OneDrive shared folder>';
+  var DEFAULTS = {root: DEFAULT_ROOT, prep: 'preparation', cif: 'federated-cumulative-incidence-function/implementation', cox: 'federated-cox-regression'};
+  var site = document.body.getAttribute('data-site');
+  var Site = document.body.getAttribute('data-name') || (site.charAt(0).toUpperCase() + site.slice(1));
+  var CFG = JSON.parse(document.getElementById('od-config').textContent);
+  var editing = !CFG.finalized || location.hash === '#edit';
+
+  function store(k, v){ try{ if(v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){ return null; } }
+  function clean(p){ return String(p || '').trim().replace(/^["']|["']$/g, '').replace(/\\/g, '/').replace(/\/+$/, '').replace(/^\/+(?=[^/])/, function(m){ return m; }); }
+  function seg(p){ return clean(p).replace(/^\/+/, ''); }
+  function esc(s){ return s.replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function rootSet(){ return CFG.root && CFG.root !== DEFAULT_ROOT; }
+
+  function toast(msg){ var t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('on'); }, 1400); }
+  function copyText(txt, done){
+    function fallback(){ var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(e){} document.body.removeChild(ta); done(); }
+    if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(txt).then(done, fallback); } else { fallback(); }
+  }
+
+  // ---- OneDrive paths
+  function pathParts(k, sub){
+    var parts = [];
+    if(k && CFG[k]) parts.push(seg(CFG[k]));
+    if(sub) parts.push(sub);
+    return parts.filter(Boolean);
+  }
+  function renderPaths(){
+    var set = rootSet();
+    document.querySelectorAll('.od').forEach(function(el){
+      var rest = pathParts(el.getAttribute('data-k'), el.getAttribute('data-sub'));
+      var root = set ? clean(CFG.root) : DEFAULT_ROOT;
+      var full = [root].concat(rest).join('/');
+      el.setAttribute('data-path', full);
+      el.innerHTML = (set ? esc(root) : '<span class="ph">' + esc(root) + '</span>') + (rest.length ? '/' + esc(rest.join('/')) : '');
+    });
+    document.getElementById('unset').hidden = set;
+  }
+  document.addEventListener('click', function(e){
+    var od = e.target.closest('.od');
+    if(od){ copyText(od.getAttribute('data-path'), function(){ toast('Path copied'); }); return; }
+    var cb = e.target.closest('.copy');
+    if(cb){ var code = cb.parentNode.querySelector('code').innerText; copyText(code, function(){ cb.textContent = 'Copied'; cb.classList.add('ok'); setTimeout(function(){ cb.textContent = 'Copy'; cb.classList.remove('ok'); }, 1300); }); }
+  });
+
+  // ---- coordinator settings panel
+  var panel = document.getElementById('cfg');
+  if(editing){
+    panel.hidden = false;
+    panel.querySelectorAll('input[data-cfg]').forEach(function(inp){
+      var k = inp.getAttribute('data-cfg');
+      inp.value = (k === 'root' && !rootSet()) ? '' : (CFG[k] || '');
+      inp.addEventListener('input', function(){
+        CFG[k] = inp.value.trim() || (k === 'root' ? DEFAULT_ROOT : DEFAULTS[k]);
+        document.getElementById('cfgmsg').textContent = '';
+        renderPaths();
+      });
+    });
+    document.getElementById('cfgreset').addEventListener('click', function(){
+      Object.keys(DEFAULTS).forEach(function(k){ CFG[k] = DEFAULTS[k]; });
+      panel.querySelectorAll('input[data-cfg]').forEach(function(inp){ var k = inp.getAttribute('data-cfg'); inp.value = k === 'root' ? '' : DEFAULTS[k]; });
+      renderPaths();
+    });
+    document.getElementById('dl').addEventListener('click', function(){
+      var msg = document.getElementById('cfgmsg');
+      if(!rootSet()){ msg.textContent = 'Fill in the shared folder first.'; return; }
+      var out = {root: clean(CFG.root), prep: seg(CFG.prep), cif: seg(CFG.cif), cox: seg(CFG.cox), finalized: true};
+      var json = JSON.stringify(out).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
+      var htmlOut = PRISTINE.replace(/(<script id="od-config" type="application\/json">)[\s\S]*?(<\/script>)/, function(_, a, b){ return a + json + b; });
+      var blob = new Blob([htmlOut], {type: 'text/html'});
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'protocol-CCASAnet-' + Site + '.html';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+      msg.textContent = 'Saved protocol-CCASAnet-' + Site + '.html';
+    });
+  }
+  // header line with the shared folder (finalized copies only)
+  var rl = document.querySelector('.rootline'); if(rl) rl.hidden = !CFG.finalized;
+
+  // ---- local working directory → setwd()
+  var LPK = 'fedproto-lp-' + site;
+  var lpin = document.getElementById('lpin');
+  function renderLP(v){
+    var p = clean(v);
+    document.querySelectorAll('.lp').forEach(function(el){ el.textContent = p || 'your-working-directory'; el.classList.toggle('set', !!p); });
+  }
+  if(lpin){
+    var saved = store(LPK) || '';
+    lpin.value = saved; renderLP(saved);
+    lpin.addEventListener('input', function(){ renderLP(lpin.value); store(LPK, clean(lpin.value)); });
+  }
+
+  // ---- progress
+  var DK = 'fedproto-done-' + site;
+  var done = {};
+  try{ done = JSON.parse(store(DK) || '{}') || {}; }catch(e){ done = {}; }
+  var steps = Array.prototype.slice.call(document.querySelectorAll('.step'));
+  function renderProg(){
+    var n = 0;
+    steps.forEach(function(st){ var on = !!done[st.getAttribute('data-id')]; st.classList.toggle('is-done', on); st.querySelector('.done input').checked = on; if(on) n++; });
+    document.querySelector('.ptxt').textContent = n + ' of ' + steps.length + ' steps done';
+    document.querySelector('.bar i').style.width = (100 * n / steps.length) + '%';
+  }
+  steps.forEach(function(st){
+    st.querySelector('.done input').addEventListener('change', function(e){
+      var id = st.getAttribute('data-id');
+      if(e.target.checked) done[id] = 1; else delete done[id];
+      store(DK, JSON.stringify(done)); renderProg();
+    });
+  });
+  var rb = document.getElementById('reset'), armed = false;
+  rb.addEventListener('click', function(){
+    if(!armed){ armed = true; rb.textContent = 'Click again to clear all ticks'; setTimeout(function(){ armed = false; rb.textContent = 'Reset progress'; }, 3000); return; }
+    done = {}; store(DK, '{}'); armed = false; rb.textContent = 'Reset progress'; renderProg();
+  });
+
+  renderPaths(); renderProg();
+})();
+</script></body></html>
